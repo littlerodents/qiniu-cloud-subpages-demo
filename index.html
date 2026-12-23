@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231570ef'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='18' font-weight='700'%3EQ%3C/text%3E%3C/svg%3E" />
+  <title>智能多媒体服务 Dora - 七牛云</title>
+  <style>
+    /* ==========================================================================
+       七牛云官网子页面设计规范（#3606 / PR #3612 DESIGN.md §5.1–§5.6 .qn-subpage）
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: #ffffff;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #162d50;
+      font: 400 16px/1.65 "Inter", "HarmonyOS Sans SC", "PingFang SC", -apple-system,
+        BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid #0c4db0;
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      z-index: 2000;
+      padding: 8px 14px;
+      background: #1570ef;
+      color: #fff;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .skip-link:focus { left: 12px; }
+
+    /* ==========================================================================
+       Live Demo 顶部切换栏（单行 8 页切换 + 可折叠状态模拟抽屉）
+       ========================================================================== */
+    .proto-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #0f1f38;
+      color: #e2ecff;
+      border-bottom: 1px solid #243b61;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .proto-toolbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      justify-content: space-between;
+    }
+    .proto-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .proto-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1570ef;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .proto-pages {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .proto-page-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 6px;
+      color: #cbd8ee;
+      text-decoration: none;
+      font-size: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .proto-page-link:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .proto-page-link[aria-current="page"] { background: #1570ef; color: #fff; font-weight: 600; }
+    .proto-qa-btn {
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #dce8ff;
+      white-space: nowrap;
+    }
+    .proto-qa-btn[aria-expanded="true"] {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.38);
+      color: #fff;
+    }
+    .proto-controls {
+      width: 100%;
+      padding-top: 8px;
+      margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+    }
+    .proto-controls[hidden] { display: none; }
+    .proto-select-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #b7c9e6;
+      font-size: 12px;
+    }
+    .proto-select {
+      background: #1a2f52;
+      color: #fff;
+      border: 1px solid #35507c;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-family: inherit;
+      max-width: 100%;
+    }
+    .proto-toolbar a:focus-visible,
+    .proto-toolbar button:focus-visible,
+    .proto-toolbar select:focus-visible,
+    .proto-toolbar input:focus-visible { outline-color: #ffffff; }
+
+    /* 模拟官网公共导航（正式版由主站公共组件提供） */
+    .site-header {
+      background: #ffffff;
+      border-bottom: 1px solid #eceef2;
+    }
+    .site-header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .site-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 17px;
+      color: #162d50;
+      text-decoration: none;
+    }
+    .site-logo-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #1570ef;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+    .site-nav a { color: #466082; text-decoration: none; padding: 4px 2px; }
+    .site-nav a:hover { color: #1570ef; }
+
+    /* ==========================================================================
+       .qn-subpage 业务内容根节点（参数严格对齐 DESIGN.md §5.1–§5.6）
+       ========================================================================== */
+    .qn-subpage {
+      --qn-brand: #1570ef;
+      --qn-brand-hover: #0f5ed1;
+      --qn-deep: #0c4db0;
+      --qn-selected: #edf4ff;
+      --qn-selected-line: #cfe0fa;
+      --qn-text: #162d50;
+      --qn-secondary: #466082;
+      --qn-page: #f8fafc;
+      --qn-surface: #ffffff;
+      --qn-tint: #f7f8fa;
+      --qn-line: #eceef2;
+      --qn-product-line: #e5e9f0;
+      --qn-shadow: 0 1px 3px rgba(21, 112, 239, 0.05);
+      --qn-product-shadow-xs: 0 1px 4px rgba(15, 31, 56, 0.03);
+      --qn-product-shadow-sm: 0 4px 14px rgba(15, 31, 56, 0.04);
+      --qn-radius-sm: 8px;
+      --qn-radius-md: 14px;
+      --qn-radius-lg: 20px;
+      --qn-radius-pill: 999px;
+      --qn-font: "Inter", "HarmonyOS Sans SC", "PingFang SC", -apple-system,
+        BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      --qn-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --qn-h1-size: clamp(38px, 3.82vw, 64px);
+      --qn-h1-leading: 1.3;
+      --qn-h1-spacing: 0.01em;
+      --qn-content-width: 1240px;
+      --qn-gutter: 20px;
+      --qn-cta: #1570ef;
+      --qn-cta-hover: #0f5ed1;
+      --qn-cta-line: #d5dbe3;
+      --qn-cta-soft: #f7f9fc;
+      --qn-cta-min-width: 140px;
+      --qn-cta-height: 50px;
+      --qn-cta-padding-x: 30px;
+      --qn-cta-radius: 10px;
+      --qn-cta-size: 17px;
+      --qn-cta-duration: 200ms;
+      --qn-ok: #087443;
+      --qn-warn: #8a4b08;
+      --qn-err: #b42318;
+      color: var(--qn-text);
+      font-family: var(--qn-font);
+    }
+
+    .qn-wrap {
+      max-width: var(--qn-content-width);
+      margin: 0 auto;
+      padding-left: var(--qn-gutter);
+      padding-right: var(--qn-gutter);
+    }
+
+    .state-banner {
+      background: #edf4ff;
+      border-bottom: 1px solid #cfe0fa;
+      padding: 10px 0;
+      font-size: 13.5px;
+      color: #162d50;
+    }
+    .state-banner.state-warn { background: #fff8eb; border-bottom-color: #f3d7a3; color: #6b3b06; }
+    .state-banner.state-ok { background: #ecfdf3; border-bottom-color: #abefc6; color: #065f36; }
+    .state-banner.state-existing { background: #f2f5ff; border-bottom-color: #c7d7fe; color: #1d3a8a; }
+    .state-banner-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+    .state-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid currentColor;
+    }
+
+    .state-banner[hidden] { display: none; }
+
+    /* 首屏 Hero */
+    .qn-hero {
+      background: linear-gradient(180deg, #f5f9ff 0%, #ffffff 100%);
+      padding: 52px 0 42px;
+      border-bottom: 1px solid var(--qn-line);
+    }
+    .qn-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .qn-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--qn-radius-pill);
+      background: var(--qn-selected);
+      border: 1px solid var(--qn-selected-line);
+      color: var(--qn-deep);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .qn-hero h1 {
+      margin: 0 0 14px;
+      font-size: var(--qn-h1-size);
+      font-weight: 700;
+      line-height: var(--qn-h1-leading);
+      letter-spacing: var(--qn-h1-spacing);
+      color: var(--qn-text);
+      overflow-wrap: anywhere;
+    }
+    .qn-hero-sub { margin: 0 0 12px; font-size: 18px; font-weight: 500; color: var(--qn-text); }
+    .qn-hero-desc { margin: 0 0 24px; font-size: 15px; color: var(--qn-secondary); max-width: 660px; }
+    .qn-hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+    .qn-btn-primary,
+    .qn-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: var(--qn-cta-min-width);
+      height: var(--qn-cta-height);
+      padding: 0 var(--qn-cta-padding-x);
+      border-radius: var(--qn-cta-radius);
+      font-size: var(--qn-cta-size);
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background var(--qn-cta-duration) ease, border-color var(--qn-cta-duration) ease,
+        color var(--qn-cta-duration) ease;
+    }
+    .qn-btn-primary { background: var(--qn-cta); border: 1px solid var(--qn-cta); color: #ffffff; }
+    .qn-btn-primary:hover, .qn-btn-primary:focus-visible { background: var(--qn-cta-hover); border-color: var(--qn-cta-hover); color: #ffffff; }
+    .qn-btn-secondary { background: #ffffff; border: 1px solid #d5dbe3; color: #162d50; }
+    .qn-btn-secondary:hover, .qn-btn-secondary:focus-visible { background: #f7f9fc; border-color: #1570ef; color: #1570ef; }
+
+    .qn-btn-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .qn-btn-sm-primary { background: var(--qn-cta); border: 1px solid var(--qn-cta); color: #fff; }
+    .qn-btn-sm-primary:hover { background: var(--qn-cta-hover); }
+    .qn-btn-sm-secondary { background: #fff; border: 1px solid var(--qn-cta-line); color: var(--qn-cta); }
+    .qn-btn-sm-secondary:hover { background: var(--qn-cta-soft); border-color: var(--qn-cta); }
+    .qn-btn-disabled {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      background: #eef2f6;
+      border: 1px solid #d5dde7;
+      color: #667790;
+      cursor: not-allowed;
+    }
+    .qn-text-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 8px;
+      color: var(--qn-deep);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .qn-text-link:hover { color: var(--qn-brand); }
+    .qn-inline-link { color: var(--qn-deep); text-decoration: underline; text-underline-offset: 3px; }
+    .qn-inline-link:hover { color: var(--qn-brand); }
+
+    .qn-hero-note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--qn-secondary);
+      padding: 10px 14px;
+      border-radius: var(--qn-radius-sm);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--qn-line);
+    }
+    .qn-hero-panel {
+      background: var(--qn-surface);
+      border: 1px solid var(--qn-product-line);
+      border-radius: var(--qn-radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--qn-product-shadow-sm);
+    }
+    .qn-hero-panel-title { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: var(--qn-text); }
+    .qn-hero-kv { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .qn-hero-kv li {
+      padding: 10px 12px;
+      background: var(--qn-page);
+      border: 1px solid var(--qn-line);
+      border-radius: var(--qn-radius-sm);
+      font-size: 13.5px;
+      color: var(--qn-secondary);
+    }
+    .qn-hero-kv strong { display: block; color: var(--qn-text); font-size: 14px; margin-bottom: 2px; }
+
+    /* 跨页正交切换条 */
+    .qn-switcher-band { background: var(--qn-surface); border-bottom: 1px solid var(--qn-line); padding: 16px 0; }
+    .qn-switcher-box { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+    .qn-switcher-label { width: 100%; font-size: 13px; font-weight: 600; color: var(--qn-secondary); margin-bottom: 2px; }
+    .qn-switch-item {
+      flex: 1 1 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 16px;
+      border-radius: var(--qn-radius-md);
+      border: 1px solid var(--qn-line);
+      background: var(--qn-page);
+      text-decoration: none;
+      color: var(--qn-text);
+    }
+    .qn-switch-item:hover { border-color: var(--qn-brand); background: #f5f9ff; }
+    .qn-switch-item[aria-current="page"] { background: var(--qn-selected); border-color: var(--qn-brand); box-shadow: var(--qn-shadow); }
+    .qn-switch-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 700; }
+    .qn-switch-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--qn-selected-line);
+      color: var(--qn-deep);
+      white-space: nowrap;
+    }
+    .qn-switch-item[aria-current="page"] .qn-switch-tag { background: var(--qn-brand); border-color: var(--qn-brand); color: #fff; }
+    .qn-switch-desc { font-size: 13px; color: var(--qn-secondary); line-height: 1.5; }
+
+    /* 区块与卡片 */
+    .qn-section { padding: 52px 0; scroll-margin-top: 112px; }
+    .qn-section.tint { background: var(--qn-tint); border-top: 1px solid var(--qn-line); border-bottom: 1px solid var(--qn-line); }
+    .qn-section.surface { background: var(--qn-surface); }
+    .qn-section-head { margin-bottom: 24px; }
+    .qn-section-head h2 { margin: 0 0 8px; font-size: 32px; font-weight: 700; line-height: 1.3; color: var(--qn-text); }
+    .qn-section-head p { margin: 0; font-size: 15px; color: var(--qn-secondary); max-width: 780px; }
+
+    .qn-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .qn-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .qn-card {
+      background: var(--qn-surface);
+      border: 1px solid var(--qn-product-line);
+      border-radius: var(--qn-radius-md);
+      padding: 22px 24px;
+      box-shadow: var(--qn-product-shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .qn-card h3 { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.4; color: var(--qn-text); }
+    .qn-card p { margin: 0; font-size: 14.5px; color: var(--qn-secondary); }
+    .qn-card-foot { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .qn-callout {
+      padding: 14px 18px;
+      border-radius: var(--qn-radius-md);
+      border: 1px solid var(--qn-selected-line);
+      background: var(--qn-selected);
+      font-size: 14px;
+      color: var(--qn-text);
+      margin-bottom: 18px;
+    }
+    .qn-callout.warn { background: #fff9eb; border-color: #f3d7a3; color: #6b3b06; }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--qn-surface);
+      border: 1px solid var(--qn-product-line);
+      border-radius: var(--qn-radius-md);
+      box-shadow: var(--qn-product-shadow-xs);
+    }
+    .qn-table { width: 100%; border-collapse: collapse; min-width: 620px; font-size: 14px; text-align: left; }
+    .qn-table th, .qn-table td { padding: 13px 16px; border-bottom: 1px solid var(--qn-line); vertical-align: top; }
+    .qn-table th { background: var(--qn-page); color: var(--qn-text); font-weight: 600; white-space: nowrap; }
+    .qn-table tr:last-child td { border-bottom: none; }
+
+    .qn-mono {
+      font-family: var(--qn-mono);
+      font-size: 12.5px;
+      background: #eef4fc;
+      color: #0c4db0;
+      padding: 2px 6px;
+      border-radius: 5px;
+      word-break: break-all;
+    }
+    .qn-code-block {
+      margin: 8px 0 0;
+      padding: 12px 14px;
+      border-radius: var(--qn-radius-sm);
+      background: #10213d;
+      color: #dce9ff;
+      font-family: var(--qn-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .qn-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: var(--qn-selected); color: var(--qn-deep); }
+    .qn-tag.ok { background: #ecfdf3; color: var(--qn-ok); }
+    .qn-tag.warn { background: #fff4e5; color: var(--qn-warn); }
+    .qn-tag.err { background: #fef3f2; color: var(--qn-err); }
+
+    /* ARIA Tablist */
+    .qn-tablist { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--qn-line); padding-bottom: 12px; }
+    .qn-tab {
+      appearance: none;
+      background: #ffffff;
+      border: 1px solid var(--qn-cta-line);
+      border-radius: var(--qn-radius-pill);
+      padding: 9px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--qn-secondary);
+      cursor: pointer;
+    }
+    .qn-tab:hover { border-color: var(--qn-brand); color: var(--qn-brand); }
+    .qn-tab[aria-selected="true"] { background: var(--qn-brand); border-color: var(--qn-brand); color: #ffffff; }
+    .qn-tabpanel {
+      background: var(--qn-surface);
+      border: 1px solid var(--qn-product-line);
+      border-radius: var(--qn-radius-md);
+      padding: 24px;
+      box-shadow: var(--qn-product-shadow-xs);
+    }
+    .qn-tabpanel[hidden] { display: none; }
+    .hash-anchor-target { scroll-margin-top: 112px; }
+
+    /* Dora 对比示例 */
+    .compare-box { margin-top: 18px; padding: 18px; border-radius: var(--qn-radius-md); background: var(--qn-page); border: 1px solid var(--qn-line); }
+    .compare-modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .compare-btn { appearance: none; background: #fff; border: 1px solid var(--qn-cta-line); border-radius: 8px; padding: 7px 14px; font-size: 13.5px; font-weight: 600; color: var(--qn-text); cursor: pointer; }
+    .compare-btn[aria-pressed="true"] { background: var(--qn-selected); border-color: var(--qn-brand); color: var(--qn-deep); }
+    .compare-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .compare-metric { background: #fff; border: 1px solid var(--qn-line); border-radius: 8px; padding: 12px; }
+    .compare-metric span { display: block; font-size: 12px; color: var(--qn-secondary); }
+    .compare-metric strong { font-size: 16px; color: var(--qn-text); }
+
+    /* 媒体演示三态（正常控件 / 加载中 / 不可播文字兜底） */
+    .media-stage { background: var(--qn-surface); border: 1px solid var(--qn-product-line); border-radius: var(--qn-radius-md); padding: 20px; }
+    .media-state-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .media-video {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 10px;
+      background: #0f2447;
+      display: block;
+    }
+    .media-loading-box {
+      border-radius: 10px;
+      background: #eef4fc;
+      border: 1px solid #cfe0fa;
+      padding: 28px 20px;
+      text-align: center;
+      color: #162d50;
+      font-size: 14px;
+    }
+    .media-fallback-box {
+      border-radius: 10px;
+      background: #fff9eb;
+      border: 1px dashed #d99b38;
+      color: #5c3204;
+      padding: 16px 18px;
+      font-size: 14px;
+    }
+
+    /* SSL 9 格矩阵 */
+    .ssl-matrix-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .ssl-grid-table { width: 100%; border-collapse: collapse; min-width: 480px; }
+    .ssl-grid-table th, .ssl-grid-table td { border: 1px solid var(--qn-line); padding: 9px; vertical-align: top; }
+    .ssl-grid-table th { background: var(--qn-page); font-size: 13.5px; text-align: center; }
+    .ssl-cell-btn {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      background: #ffffff;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: inherit;
+    }
+    .ssl-cell-btn:hover { background: #f6faff; border-color: #9ec0f8; }
+    .ssl-cell-btn[aria-pressed="true"] { background: var(--qn-selected); border-color: var(--qn-brand); }
+    .ssl-cell-btn.unsellable { background: #f8fafc; color: #667790; }
+    .ssl-cell-btn.unsellable[aria-pressed="true"] { background: #fff8eb; border-color: #c97a16; }
+    .ssl-detail-card { background: var(--qn-surface); border: 1px solid var(--qn-product-line); border-radius: var(--qn-radius-md); padding: 22px; box-shadow: var(--qn-product-shadow-sm); }
+    .ssl-brand-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+    .ssl-brand-btn { appearance: none; background: #fff; border: 1px solid var(--qn-cta-line); border-radius: 8px; padding: 6px 11px; font-size: 13px; font-weight: 600; color: var(--qn-text); cursor: pointer; }
+    .ssl-brand-btn[aria-pressed="true"] { background: var(--qn-brand); border-color: var(--qn-brand); color: #fff; }
+
+    /* 步骤与页脚 */
+    .qn-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .qn-step { background: var(--qn-surface); border: 1px solid var(--qn-product-line); border-radius: var(--qn-radius-md); padding: 18px 20px; }
+    .qn-step-num { display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: var(--qn-selected); color: var(--qn-deep); font-weight: 700; font-size: 13px; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .qn-step h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+    .qn-step p { margin: 0; font-size: 14px; color: var(--qn-secondary); }
+
+    .site-footer { background: #f7f8fa; color: #466082; border-top: 1px solid #eceef2; padding: 28px 0; font-size: 13.5px; }
+    .site-footer-inner { max-width: 1240px; margin: 0 auto; padding: 0 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; align-items: center; }
+    .site-footer a { color: #162d50; text-decoration: none; }
+    .site-footer a:hover { color: #1570ef; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* 响应式断点（严格对齐 DESIGN.md §5.2 & §5.3：1100px 与 720px） */
+    @media (max-width: 1100px) {
+      .qn-subpage { --qn-h1-size: clamp(34px, 4.2vw, 46px); }
+      .qn-hero-grid, .ssl-matrix-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .qn-subpage {
+        --qn-h1-size: clamp(30px, 7.2vw, 42px);
+        --qn-h1-leading: 1.42;
+        --qn-gutter: 16px;
+        --qn-cta-min-width: 118px;
+        --qn-cta-height: 44px;
+        --qn-cta-padding-x: 20px;
+        --qn-cta-radius: 9px;
+        --qn-cta-size: 15px;
+      }
+      .proto-toolbar { position: static; }
+      .proto-toolbar-inner { padding: 8px 14px; }
+      .site-header-inner { min-height: 60px; padding: 8px 16px; }
+      .qn-hero { padding: 36px 0 28px; }
+      .qn-section { padding: 40px 0; scroll-margin-top: 24px; }
+      .qn-section-head h2 { font-size: 24px; }
+      .qn-grid-2, .qn-grid-3, .compare-metrics { grid-template-columns: 1fr; }
+      .qn-card, .qn-tabpanel, .qn-hero-panel, .ssl-detail-card { padding: 16px; }
+      .qn-switch-item { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">跳至页面正文</a>
+
+  <!-- Live Demo 顶部单行切换栏（正式上线剔除；状态模拟默认折叠） -->
+  <div class="proto-toolbar" role="region" aria-label="Live Demo 页面切换栏">
+    <div class="proto-toolbar-inner">
+      <div class="proto-brand">
+        <span class="proto-badge">Live Demo</span>
+        <span>云基础 8 页改版预览</span>
+      </div>
+      <nav class="proto-pages" aria-label="八页原型切换">
+        <a class="proto-page-link" data-page="dora" href="?page=dora">Dora</a>
+        <a class="proto-page-link" data-page="miku-live" href="?page=miku-live">Miku 快直播</a>
+        <a class="proto-page-link" data-page="qvs" href="?page=qvs">视频监控 QVS</a>
+        <a class="proto-page-link" data-page="ent-live" href="?page=ent-live">企业直播</a>
+        <a class="proto-page-link" data-page="miku-rta" href="?page=miku-rta">Miku RTA</a>
+        <a class="proto-page-link" data-page="ddos" href="?page=ddos">DDoS 高防</a>
+        <a class="proto-page-link" data-page="waf" href="?page=waf">WAF</a>
+        <a class="proto-page-link" data-page="ssl" href="?page=ssl">SSL 证书</a>
+      </nav>
+      <button type="button" id="proto-qa-toggle" class="proto-page-link proto-qa-btn" aria-expanded="false" aria-controls="proto-qa-drawer">状态模拟 ▾</button>
+      <div id="proto-qa-drawer" class="proto-controls" hidden>
+        <label class="proto-select-label">
+          <span>账号状态</span>
+          <select id="account-state-select" class="proto-select" aria-label="切换四类用户账号状态">
+            <option value="anonymous">1. 未登录匿名访客（默认）</option>
+            <option value="unverified">2. 已登录 · 未实名/缺前置或无权限</option>
+            <option value="ready">3. 已登录 · 可直接开通购买</option>
+            <option value="existing">4. 已登录 · 已有资源/证书（管理续费升级）</option>
+          </select>
+        </label>
+        <label class="proto-select-label">
+          <span>异常降级态</span>
+          <input id="degraded-toggle" type="checkbox" aria-label="切换慢网媒体加载失败与合规提示降级态" />
+        </label>
+        <label class="proto-select-label">
+          <span>入口模拟</span>
+          <select id="entry-sim-select" class="proto-select" aria-label="模拟从主站首页或导航进入目标页">
+            <option value="">选择验证路径…</option>
+            <option value="?page=ddos">首页安全整卡 → DDoS 高防</option>
+            <option value="?page=dora#av-transcode">顶导 音视频转码 → Dora #av-transcode</option>
+            <option value="?page=dora#realtime-transcode">顶导 实时转码 → Dora #realtime-transcode</option>
+            <option value="?page=dora#image-process">顶导/首页/页脚 图片处理 → Dora #image-process</option>
+            <option value="?page=dora#functions">过渡兼容旧锚点 → Dora #functions</option>
+            <option value="?page=dora#unknown-hash">反例：未知锚点 → Dora 兜底首签</option>
+            <option value="?page=waf#specs">WAF 首屏 → #specs 套餐规格</option>
+            <option value="?page=ssl">安全分流 → SSL 24 SKU 选型器</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 简化版官网公共导航 -->
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-logo" href="https://www.qiniu.com/" target="_blank" rel="noopener">
+        <span class="site-logo-mark" aria-hidden="true">Q</span>
+        <span>七牛云</span>
+      </a>
+      <nav class="site-nav" aria-label="主站快捷入口模拟">
+        <a href="?page=dora#av-transcode">音视频转码</a>
+        <a href="?page=dora#realtime-transcode">实时转码</a>
+        <a href="?page=dora#image-process">图片处理</a>
+        <a href="?page=miku-live">Miku 快直播</a>
+        <a href="?page=ddos">业务安全防护</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="qn-subpage">
+    <div id="state-banner" class="state-banner" role="status" aria-live="polite" hidden></div>
+    <div id="page-root"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div>七牛云云基础服务 8 子页改版交互原型（设计依据：#3606 PR #3612 DESIGN.md · 归因依据：#3600 · 咨询依据：#3598）</div>
+      <div>
+        <a href="?page=dora#image-process">页脚模拟：图片处理</a> ·
+        <a href="?page=waf">WAF</a> ·
+        <a href="?page=ssl">SSL 证书</a> ·
+        <a href="https://contact.qiniu.com/" target="_blank" rel="noopener">联系我们</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 四类账号状态定义（对标 #3621 §7）+ 独立异常降级开关
+         ======================================================================== */
+      const ACCOUNT_STATES = {
+        anonymous: {
+          cls: "",
+          badge: "1. 未登录匿名访客",
+          text: "点击 10 条固定控制台路径、SSL 动态申购路径或 Miku RTA 体验站时，跳七牛 SSO 登录/注册并经 redirect_url 完整保留目标路径与参数（上线前须联调验证）。"
+        },
+        unverified: {
+          cls: "state-warn",
+          badge: "2. 已登录 · 未实名/缺前置或无权限",
+          text: "控制台拦截并引导完成实名认证、建 Kodo 空间或联系主账号授权（IAM 子账号无权限时提示权限申请入口），保留已选产品上下文。"
+        },
+        ready: {
+          cls: "state-ok",
+          badge: "3. 已登录 · 可直接开通购买",
+          text: "直达对应控制台概览或预选规格下单结算页，所有实时报价与账单以控制台为准。"
+        },
+        existing: {
+          cls: "state-existing",
+          badge: "4. 已登录 · 已有资源/已有证书",
+          text: "控制台直接展示已有实例、直播空间、防护域名或证书列表，提供续费、升配/弹性调整、部署替换或增购入口（SSL 已有证书请从「前往控制台」进入续费与一键部署）。"
+        }
+      };
+
+      /* ========================================================================
+         2. 严格对齐 #3600 §3.3 的整组原子 UTM 归因协议（零 ?source=，不覆盖外部 UTM）
+         ======================================================================== */
+      const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+      const STORAGE_KEY = "www-landing-utm";
+
+      function captureExternalUtm() {
+        const incoming = new URLSearchParams(window.location.search);
+        const src = incoming.get("utm_source");
+        if (src && src !== "www") {
+          const captured = {};
+          UTM_KEYS.forEach((k) => {
+            const v = incoming.get(k);
+            if (v) captured[k] = v;
+          });
+          try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(captured)); } catch (_) {}
+          return captured;
+        }
+        try {
+          const raw = sessionStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return null;
+      }
+
+      function buildConsultHref(slug, section, content) {
+        const externalUtm = captureExternalUtm();
+        const params = new URLSearchParams();
+        if (externalUtm && externalUtm.utm_source) {
+          /* #3600 §3.3 场景 2：外部投放 UTM 整组原子优先，严禁覆盖 utm_content 或混入站内 utm_* */
+          UTM_KEYS.forEach((k) => {
+            if (externalUtm[k]) params.set(k, externalUtm[k]);
+          });
+        } else {
+          /* #3600 §3.3 场景 1：自然访问补全标准 4 参 utm_* */
+          params.set("utm_source", "www");
+          params.set("utm_medium", "product_" + slug);
+          params.set("utm_campaign", section);
+          params.set("utm_content", content);
+        }
+        return "https://contact.qiniu.com/?" + params.toString();
+      }
+
+      function renderConsultHint(productLabel) {
+        if (!isDegraded) return "";
+        return `<div style="margin-top:8px;font-size:12.5px;color:var(--qn-secondary);">咨询提示：进入官网咨询表单后，请在「需求描述」中注明 <strong>${productLabel}</strong>；若表单提交异常或需紧急采购，请致电 400-808-9176 转 1 或提交控制台工单。</div>`;
+      }
+
+      /* ========================================================================
+         3. 两组正交跨页分流条（直播分流严格区分上行推流与下行播放，不混入 RTA）
+         ======================================================================== */
+      const LIVE_SWITCHER = [
+        {
+          page: "miku-live",
+          name: "Miku 快直播",
+          tag: "自研开发 · 流底座",
+          desc: "面向开发者与自研客户端，提供上行 RTMP/SRT/WebRTC 推流与下行 WebRTC/FLV/HLS/QUIC 播放分发、转码及 Open API。"
+        },
+        {
+          page: "ent-live",
+          name: "企业直播解决方案",
+          tag: "免开发成品 / 定制集成",
+          desc: "面向营销、培训、金融路演与发布会，提供免开发 SaaS 直播间、aPaaS 会员商城集成与混合云私有化交付。"
+        }
+      ];
+
+      const SECURITY_SWITCHER = [
+        {
+          page: "ddos",
+          name: "DDoS 高防",
+          tag: "网络 / 传输层抗 D",
+          desc: "清洗 SYN / UDP / ICMP Flood 等网络层与传输层大流量 DDoS 攻击，经 BGP 高防 IP 牵引清洗回源。"
+        },
+        {
+          page: "waf",
+          name: "Web 应用防火墙 WAF",
+          tag: "HTTP/HTTPS 应用层",
+          desc: "防御 SQL 注入、XSS、0day 漏洞利用、应用层 CC 与恶意 Bot，通过 DNS CNAME 代理防护网站与 API。"
+        },
+        {
+          page: "ssl",
+          name: "SSL 证书",
+          tag: "身份验证 · HTTPS 加密",
+          desc: "验证站点身份、保护 HTTPS 传输加密；大流量清洗请看 DDoS 高防，Web 请求防护请看 WAF。"
+        }
+      ];
+
+      /* ========================================================================
+         4. SSL 权威唯一数据源：9 格真值 + 全部 24 个在售 SKU + 支持年限（核验自 const K）
+         ======================================================================== */
+      const SSL_MATRIX = {
+        "dv-single": {
+          level: "DV 域名验证",
+          scope: "单域名（1 个域名）",
+          sellable: true,
+          summary: "仅验证域名所有权，适合个人站点、测试环境与基础 HTTPS 传输加密。",
+          issueTime: "数分钟自动签发（DNS 验证：DigiCert/GeoTrust 用 TXT，TrustAsia 用 CNAME；亦支持文件与 DNS_PROXY 验证）",
+          brands: [
+            {
+              label: "TrustAsia 限免测试（90 天 · ECC）",
+              shortName: "litessl_dv",
+              termType: "days",
+              terms: [90],
+              domainParam: "limit=1",
+              note: "控制台亦兼容旧限免标识 TrustAsiaC1DVFree；适合单域名测试与基础部署。"
+            },
+            {
+              label: "TrustAsia 商用版",
+              shortName: "TrustAsiaTLSC1",
+              termType: "years",
+              terms: [1],
+              domainParam: "limit=1",
+              note: "1 年期单域名商用 DV 证书。"
+            }
+          ]
+        },
+        "dv-multi": {
+          level: "DV 域名验证",
+          scope: "多域名（2–100 域名）",
+          sellable: false,
+          reason: "控制台当前在售列表暂未开放 DV 多域名（TrustAsiaTLSSANsC1 不可售），建议按需改选 OV 多域名或为单站点分别申请 DV 单域名。",
+          recommends: [
+            { key: "ov-multi", label: "改选 OV 多域名" },
+            { key: "dv-single", label: "改选 DV 单域名" }
+          ]
+        },
+        "dv-wildcard": {
+          level: "DV 域名验证",
+          scope: "通配符泛域名（*.example.com）",
+          sellable: true,
+          summary: "保护同一主域下不限数量的同级子域名，适合多子域业务与测试集群。",
+          issueTime: "数分钟至半小时签发（需 DNS 验证）",
+          brands: [
+            {
+              label: "TrustAsia",
+              shortName: "TrustAsiaTLSWildcardC1",
+              termType: "years",
+              terms: [1],
+              domainParam: "wildcardLimit=1",
+              note: "1 年期商用泛域名 DV 证书。"
+            },
+            {
+              label: "GeoTrust / RapidSSL",
+              shortName: "RapidDVWildcard",
+              termType: "years",
+              terms: [1, 2],
+              domainParam: "wildcardLimit=1",
+              note: "支持 1 年或 2 年续期证书套餐。"
+            }
+          ]
+        },
+        "ov-single": {
+          level: "OV 组织验证",
+          scope: "单域名（1 个域名）",
+          sellable: true,
+          summary: "核验域名所有权与企业组织合法身份，证书详情可查企业主体，适合企业官网、OA/CRM。",
+          issueTime: "1–3 个工作日（企业资料与电话人工核验）",
+          brands: [
+            { label: "TrustAsia", shortName: "TrustAsiaOVC1", termType: "years", terms: [1], domainParam: "limit=1", note: "企业级单域名 OV 证书。" },
+            { label: "GeoTrust", shortName: "GeoTrustOV", termType: "years", terms: [1, 2], domainParam: "limit=1", note: "国际主流 CA 单域名 OV，支持 1 年或 2 年续期套餐。" },
+            { label: "DigiCert 标准", shortName: "SecureSiteOV", termType: "years", terms: [1, 2], domainParam: "limit=1", note: "DigiCert Secure Site 标准版单域名 OV。" },
+            { label: "DigiCert Pro", shortName: "SecureSiteOVPro", termType: "years", terms: [1, 2], domainParam: "limit=1", note: "DigiCert Secure Site Pro 增强版单域名 OV。" }
+          ]
+        },
+        "ov-multi": {
+          level: "OV 组织验证",
+          scope: "多域名（2–100 域名）",
+          sellable: true,
+          summary: "一张证书覆盖多个不同业务域名，GeoTrust / DigiCert 支持单域与泛域混合扩展。",
+          issueTime: "1–3 个工作日（企业身份核验）",
+          brands: [
+            { label: "TrustAsia", shortName: "TrustAsiaOVSANsC1", termType: "years", terms: [1], domainParam: "limit=2", note: "默认 2 域名起售，可在控制台增购域名数。" },
+            { label: "GeoTrust", shortName: "GeoTrustOVSANs", termType: "years", terms: [1, 2], domainParam: "limit=2", note: "默认 2 域名起售，支持 1 年或 2 年续期套餐。" },
+            { label: "DigiCert 标准", shortName: "SecureSiteOVSANs", termType: "years", terms: [1, 2], domainParam: "limit=2", note: "DigiCert 标准版多域名 OV（2 域名起）。" },
+            { label: "DigiCert Pro", shortName: "SecureSiteOVSANsPro", termType: "years", terms: [1, 2], domainParam: "limit=2", note: "DigiCert Pro 增强版多域名 OV（2 域名起）。" }
+          ]
+        },
+        "ov-wildcard": {
+          level: "OV 组织验证",
+          scope: "通配符泛域名（*.example.com）",
+          sellable: true,
+          summary: "兼具企业组织身份核验与同级子域名覆盖（*.example.com 匹配 cdn.example.com，不匹配多级嵌套子域），适合企业官网群与微服务网关。",
+          issueTime: "1–3 个工作日（企业核验 + DNS 验证）",
+          brands: [
+            { label: "TrustAsia", shortName: "TrustAsiaOVWildcardC1", termType: "years", terms: [1], domainParam: "wildcardLimit=1", note: "覆盖同主域下同级子域名的企业级 OV 证书。" },
+            { label: "GeoTrust", shortName: "GeoTrustOVWildcard", termType: "years", terms: [1, 2], domainParam: "wildcardLimit=1", note: "支持 1 年或 2 年续期套餐。" },
+            { label: "DigiCert 标准", shortName: "SecureSiteOVWildcard", termType: "years", terms: [1, 2], domainParam: "wildcardLimit=1", note: "DigiCert 标准版通配符 OV。" },
+            { label: "DigiCert Pro", shortName: "SecureSiteOVWildcardPro", termType: "years", terms: [1, 2], domainParam: "wildcardLimit=1", note: "DigiCert Pro 增强版通配符 OV。" }
+          ]
+        },
+        "ev-single": {
+          level: "EV 扩展验证",
+          scope: "单域名（1 个域名）",
+          sellable: true,
+          summary: "遵循最高级别 CA 人工尽职审查，适合支付交易、银行金融与政务核心平台（现代浏览器在证书详情中查看组织主体）。",
+          issueTime: "3–7 个工作日（严格企业资质人工核验）",
+          brands: [
+            { label: "TrustAsia", shortName: "TrustAsiaEVC1", termType: "years", terms: [1], domainParam: "limit=1", note: "1 年期单域名扩展验证证书。" },
+            { label: "GeoTrust", shortName: "GeoTrustEV", termType: "years", terms: [1, 2], domainParam: "limit=1", note: "支持 1 年或 2 年续期套餐。" },
+            { label: "DigiCert 标准", shortName: "SecureSiteNEV", termType: "years", terms: [1, 2], domainParam: "limit=1", note: "DigiCert 标准版单域名 EV（控制台枚举 SecureSiteNEV）。" },
+            { label: "DigiCert Pro", shortName: "SecureSiteEVPro", termType: "years", terms: [1, 2], domainParam: "limit=1", note: "DigiCert Pro 增强版单域名 EV。" }
+          ]
+        },
+        "ev-multi": {
+          level: "EV 扩展验证",
+          scope: "多域名（2–100 域名）",
+          sellable: true,
+          summary: "一张扩展验证证书覆盖多个核心交易或政务域名，便于统一审计与续期。",
+          issueTime: "3–7 个工作日（严格扩展核验）",
+          brands: [
+            { label: "TrustAsia", shortName: "TrustAsiaEVSANSC1", termType: "years", terms: [1], domainParam: "limit=2", note: "控制台枚举为 TrustAsiaEVSANSC1（2 域名起）。" },
+            { label: "GeoTrust", shortName: "GeoTrustEVSANs", termType: "years", terms: [1, 2], domainParam: "limit=2", note: "支持 1 年或 2 年续期套餐。" },
+            { label: "DigiCert 标准", shortName: "SecureSiteEVSANs", termType: "years", terms: [1, 2], domainParam: "limit=2", note: "DigiCert 标准版多域名 EV（2 域名起）。" },
+            { label: "DigiCert Pro", shortName: "SecureSiteEVSANsPro", termType: "years", terms: [1, 2], domainParam: "limit=2", note: "DigiCert Pro 增强版多域名 EV（2 域名起）。" }
+          ]
+        },
+        "ev-wildcard": {
+          level: "EV 扩展验证",
+          scope: "通配符泛域名（不可签发）",
+          sellable: false,
+          reason: "CA/Browser Forum 行业规范明确禁止签发 EV 通配符证书（所有合规 CA 均不提供）。",
+          recommends: [
+            { key: "ov-wildcard", label: "改选 OV 通配符" },
+            { key: "ev-multi", label: "改选 EV 多域名" }
+          ]
+        }
+      };
+
+      /* ========================================================================
+         5. 状态变量与通用渲染辅助
+         ======================================================================== */
+      let currentPage = "dora";
+      let currentAccount = "anonymous";
+      let isDegraded = false;
+      let qaDrawerOpen = false;
+      let doraActiveTab = "av-transcode";
+      let doraImgMode = "slim";
+      let sslSelectedCell = "dv-wildcard";
+      let sslSelectedBrandIdx = 0;
+      let sslSelectedTermIdx = 0;
+      let mediaPreviewMode = "normal"; /* normal | loading | error */
+
+      const VIDEO_POSTER_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360">' +
+        '<rect width="800" height="360" fill="#10254a"/>' +
+        '<circle cx="400" cy="155" r="38" fill="#1570ef" opacity="0.92"/>' +
+        '<polygon points="390,138 390,172 422,155" fill="#ffffff"/>' +
+        '<text x="400" y="232" text-anchor="middle" fill="#e8f1ff" font-family="sans-serif" font-size="20" font-weight="700">标准 MP4 (H.264 + AAC) 演示播放器</text>' +
+        '<text x="400" y="264" text-anchor="middle" fill="#a8c0e4" font-family="sans-serif" font-size="14">支持原生播放控件、加载态与加载失败文字兜底</text>' +
+        '</svg>'
+      );
+
+      function renderSwitcher(label, items, activePage) {
+        return `
+          <div class="qn-switcher-band">
+            <div class="qn-wrap">
+              <nav class="qn-switcher-box" aria-label="${label}">
+                <div class="qn-switcher-label">${label}</div>
+                ${items.map((it) => `
+                  <a class="qn-switch-item" href="?page=${it.page}" ${it.page === activePage ? 'aria-current="page"' : ""}>
+                    <span class="qn-switch-head">
+                      <span>${it.name}</span>
+                      <span class="qn-switch-tag">${it.page === activePage ? "当前产品" : it.tag}</span>
+                    </span>
+                    <span class="qn-switch-desc">${it.desc}</span>
+                  </a>
+                `).join("")}
+              </nav>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAuthLogoNotice(pageName, oldCount) {
+        if (!isDegraded) return "";
+        return `
+          <div class="qn-callout warn">
+            <strong>【降级与合规提示】</strong>原 ${pageName} 含 ${oldCount} 处历史客户标识，未获市场与法务书面授权确认前上线版默认隐藏 Logo 墙，仅展示脱敏行业场景。
+          </div>
+        `;
+      }
+
+      function renderMediaStage(title, fallbackText) {
+        const effectiveMode = isDegraded ? "error" : mediaPreviewMode;
+        const showMediaBar = qaDrawerOpen || isDegraded || mediaPreviewMode !== "normal";
+        return `
+          <div class="media-stage">
+            ${showMediaBar ? `
+            <div class="media-state-bar" role="group" aria-label="演示视频状态切换">
+              <span style="font-size:13px;font-weight:600;color:var(--qn-secondary);">视频状态预览：</span>
+              <button type="button" class="compare-btn" data-media-mode="normal" aria-pressed="${effectiveMode === "normal"}">正常控件态</button>
+              <button type="button" class="compare-btn" data-media-mode="loading" aria-pressed="${effectiveMode === "loading"}">慢网加载中</button>
+              <button type="button" class="compare-btn" data-media-mode="error" aria-pressed="${effectiveMode === "error"}">不可播文字兜底</button>
+            </div>
+            ` : ""}
+            ${effectiveMode === "normal" ? `
+              <video class="media-video" controls preload="metadata" poster="${VIDEO_POSTER_SVG}" aria-label="${title}">
+                <track kind="captions" srclang="zh" label="中文说明" />
+                ${fallbackText}
+              </video>
+              <p style="margin:10px 0 0;font-size:13px;color:var(--qn-secondary);">${fallbackText}</p>
+            ` : effectiveMode === "loading" ? `
+              <div class="media-loading-box" role="status">
+                <strong>正在加载演示视频（${title}）…</strong>
+                <div style="margin-top:6px;font-size:13px;color:var(--qn-secondary);">若当前网络较慢，可随时点击上方「不可播文字兜底」直接阅读完整文字说明。</div>
+              </div>
+            ` : `
+              <div class="media-fallback-box">
+                <strong>演示文字兜底（视频不可播/慢网态）：</strong>${fallbackText}
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function renderStateBanner() {
+        const s = ACCOUNT_STATES[currentAccount];
+        const ext = captureExternalUtm();
+        const el = document.getElementById("state-banner");
+        if (!qaDrawerOpen && currentAccount === "anonymous" && !isDegraded && !(ext && ext.utm_source)) {
+          el.hidden = true;
+          el.innerHTML = "";
+          return;
+        }
+        el.hidden = false;
+        const utmInfo = ext && ext.utm_source
+          ? ` ｜ 外部投放归因锁定中：<span class="qn-mono">${new URLSearchParams(ext).toString()}</span>`
+          : "";
+        const degInfo = isDegraded ? " ｜ <strong>异常降级态已开启</strong>" : "";
+        el.className = "state-banner " + s.cls;
+        el.innerHTML = `
+          <div class="qn-wrap state-banner-row">
+            <div><span class="state-pill">${s.badge}</span>　${s.text}${utmInfo}${degInfo}</div>
+          </div>
+        `;
+      }
+
+      /* ========================================================================
+         6. 八页完整内容渲染器
+         ======================================================================== */
+      const PAGE_TITLES = {
+        "dora": "智能多媒体服务 Dora - 音视频转码与图片文件处理 - 七牛云",
+        "miku-live": "Miku 快直播 - 超低延时视频直播云服务 - 七牛云",
+        "qvs": "视频监控 QVS - 摄像头接入与云端录像服务 - 七牛云",
+        "ent-live": "企业直播解决方案 - SaaS 直播间与定制集成 - 七牛云",
+        "miku-rta": "Miku RTA 实时语音智能体 - 硬件与全双工语音对话 - 七牛云",
+        "ddos": "DDoS 高防 - 网络层与传输层大流量防护 - 七牛云",
+        "waf": "Web 应用防火墙 WAF - 应用层漏洞与 CC 防护 - 七牛云",
+        "ssl": "SSL 证书 - DV/OV/EV 申购与 HTTPS 托管 - 七牛云"
+      };
+
+      function renderDora() {
+        const imgConfigs = {
+          raw: { url: "https://cdn.example.com/shop/hero-banner.png", size: "1.86 MB（演示示意）", format: "PNG · 2400×1600", saving: "基准 0%" },
+          slim: { url: "https://cdn.example.com/shop/hero-banner.png?imageslim", size: "412 KB（演示示意）", format: "无损观感压缩", saving: "示例降幅约 77.8%（视原图复杂度而定）" },
+          pipe: { url: "https://cdn.example.com/shop/hero-banner.png?imageView2/2/w/800/format/webp|watermark/2/text/UWlOaXVDTE9VRA==", size: "94 KB（演示示意）", format: "WebP · 800px 宽 + 水印", saving: "示例降幅约 94.9%（URL 同步即时返回）" }
+        };
+        const curImg = imgConfigs[doraImgMode];
+        const existingHint = currentAccount === "existing"
+          ? `<div class="qn-callout"><strong>已有 Kodo / Dora 资源用户：</strong>点击「立即使用」直接进入工作流与任务监控概览，也可直达 <a class="qn-inline-link" href="https://portal.qiniu.com/dora/fop/imageslim" target="_blank" rel="noopener">图片瘦身控制台</a> 或 <a class="qn-inline-link" href="https://portal.qiniu.com/dora/fop/imageprocess" target="_blank" rel="noopener">图片样式管理</a>。</div>`
+          : "";
+
+        return `
+          <section class="qn-hero">
+            <div class="qn-wrap qn-hero-grid">
+              <div>
+                <div class="qn-eyebrow">云基础服务 · 媒体与文件数据处理</div>
+                <h1>智能多媒体服务 Dora</h1>
+                <p class="qn-hero-sub">基于对象存储 Kodo 的零运维音视频转码、图片处理与文件转换引擎</p>
+                <p class="qn-hero-desc">原生处理对象存储 Kodo 中的音视频、图片与 HTML 文件；外部源站资源须先在 Kodo 空间配置「镜像存储」回源拉取入库，即可通过标准 URL 同步处理或发起持久化任务。</p>
+                <div class="qn-hero-ctas">
+                  <a class="qn-btn-primary" href="https://portal.qiniu.com/dora/media-gate/overview" target="_blank" rel="noopener">立即使用</a>
+                  <a class="qn-btn-secondary" href="https://www.qiniu.com/prices/dora" target="_blank" rel="noopener">查看价格</a>
+                  <a class="qn-text-link" href="https://developer.qiniu.com/products/dora/0-dora-product-introduction" target="_blank" rel="noopener">帮助文档</a>
+                </div>
+                <div class="qn-hero-note">
+                  <strong>产品范围说明：</strong>本页聚焦音视频转码、实时转码、图片处理与文件处理；内容审核、人脸核验、票证 OCR 与智能语音请前往页底独立产品页。
+                </div>
+              </div>
+              <aside class="qn-hero-panel" aria-label="Dora 处理机制速览">
+                <h2 class="qn-hero-panel-title">三种处理机制边界</h2>
+                <ul class="qn-hero-kv">
+                  <li><strong>同步处理（URL 即时返回）</strong>图片处理（imageslim / imageView2 / watermark）、视频单帧缩略图（vframe）、实时转码（avcvt）、HTML 转 Markdown（html2md）。</li>
+                  <li><strong>持久化处理（pfop 异步转存 Kodo）</strong>普通转码（avthumb）、锐智转码（avsmart）、倍速转码（avfast）、多码率（adapt）、HLS 切片、拼接/分段，结果写回 Kodo 并异步回调通知。</li>
+                  <li><strong>管道组合（| 串联多步 FOP）</strong>对已入库 Kodo 资源按顺序串联多条处理指令（如缩放 | 水印 | saveas 另存），不直接拉取未配置镜像的第三方公网 URL；avcvt 不支持管道。</li>
+                </ul>
+              </aside>
+            </div>
+          </section>
+
+          <section id="functions" class="qn-section surface hash-anchor-target">
+            <div class="qn-wrap">
+              ${existingHint}
+              <div class="qn-section-head">
+                <h2>核心媒体与文件处理能力</h2>
+                <p>按音视频转码、实时转码、图片处理与文件处理四大模块分类，支持 URL 锚点直达、键盘方向键切签及浏览器前进后退。</p>
+              </div>
+              <span id="av-transcode" class="hash-anchor-target"></span>
+              <span id="realtime-transcode" class="hash-anchor-target"></span>
+              <span id="image-process" class="hash-anchor-target"></span>
+              <span id="file-process" class="hash-anchor-target"></span>
+
+              <div class="qn-tablist" role="tablist" aria-label="Dora 核心能力分类">
+                <button class="qn-tab" role="tab" id="tab-av-transcode" aria-controls="panel-av-transcode" aria-selected="${doraActiveTab === "av-transcode"}" tabindex="${doraActiveTab === "av-transcode" ? "0" : "-1"}" data-dora-tab="av-transcode">音视频转码</button>
+                <button class="qn-tab" role="tab" id="tab-realtime-transcode" aria-controls="panel-realtime-transcode" aria-selected="${doraActiveTab === "realtime-transcode"}" tabindex="${doraActiveTab === "realtime-transcode" ? "0" : "-1"}" data-dora-tab="realtime-transcode">实时转码 avcvt</button>
+                <button class="qn-tab" role="tab" id="tab-image-process" aria-controls="panel-image-process" aria-selected="${doraActiveTab === "image-process"}" tabindex="${doraActiveTab === "image-process" ? "0" : "-1"}" data-dora-tab="image-process">图片处理</button>
+                <button class="qn-tab" role="tab" id="tab-file-process" aria-controls="panel-file-process" aria-selected="${doraActiveTab === "file-process"}" tabindex="${doraActiveTab === "file-process" ? "0" : "-1"}" data-dora-tab="file-process">文件处理</button>
+              </div>
+
+              <div class="qn-tabpanel" role="tabpanel" id="panel-av-transcode" aria-labelledby="tab-av-transcode" ${doraActiveTab !== "av-transcode" ? "hidden" : ""}>
+                <div class="qn-grid-3">
+                  <div class="qn-card">
+                    <h3>普通 / 锐智 / 倍速转码</h3>
+                    <p>覆盖 H.264/H.265 转码（avthumb）、窄带高清压缩（avsmart，实际码率降幅随片源编码与画质参数而异）、高并发加速（avfast）及多码率自适应（adapt）。</p>
+                    <div class="qn-card-foot">
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/audio-and-video-processing-api/3-audio-and-video-transcoding-avthumb" target="_blank" rel="noopener">avthumb</a>
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/audio-and-video-processing-api/10-perceptive-transcoding-avsmart-1" target="_blank" rel="noopener">avsmart</a>
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/audio-and-video-processing-api/9-avfast" target="_blank" rel="noopener">avfast</a>
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/audio-and-video-processing-api/0-multiple-rate-adaptive-transcoding-adapt" target="_blank" rel="noopener">adapt</a>
+                    </div>
+                  </div>
+                  <div class="qn-card">
+                    <h3>切片、拼接与分段</h3>
+                    <p>将长视频切分为 HLS m3u8 播放列表并支持加密防盗链，或按业务时间点执行多文件拼接（avconcat）与精确分段裁剪（segment）。</p>
+                    <div class="qn-card-foot">
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/audio-and-video-processing-api/7-audio-and-video-slice" target="_blank" rel="noopener">HLS 切片</a>
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/audio-and-video-processing-api/1-audio-and-video-stitching-avconcat" target="_blank" rel="noopener">avconcat</a>
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/audio-and-video-processing-api/8-dora-segment" target="_blank" rel="noopener">segment</a>
+                    </div>
+                  </div>
+                  <div class="qn-card">
+                    <h3>视频缩略图与工作流模板</h3>
+                    <p>通过 vframe 同步提取指定偏移帧做封面图，或通过控制台工作流模板预先编排串行/并行媒体处理流程。</p>
+                    <div class="qn-card-foot">
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/audio-and-video-processing-api/5-video-frame-thumbnails-vframe" target="_blank" rel="noopener">vframe 文档</a>
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/console-guide/the-workflow-template" target="_blank" rel="noopener">工作流模板</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="qn-tabpanel" role="tabpanel" id="panel-realtime-transcode" aria-labelledby="tab-realtime-transcode" ${doraActiveTab !== "realtime-transcode" ? "hidden" : ""}>
+                <div class="qn-callout">
+                  <strong>使用前提与边界：</strong>实时转码（avcvt）支持即播即转、按需触发，目前仅支持国内三区（华东-浙江、华南-广东、华北-河北），输出封装仅限 HLS（<span class="qn-mono">m3u8</span>），暂不支持管道命令以及 AV1 / H.265 HDR 片源。
+                </div>
+                <div class="qn-grid-2">
+                  <div class="qn-card">
+                    <h3>边转边播，减少冷视频存储占用</h3>
+                    <p>适合长尾点播与 UGC 刚上传即播放场景：在首次请求对应清晰度时实时切片转码，避免冷门视频预先全量转码带来的算力与存储闲置。</p>
+                    <pre class="qn-code-block">GET https://&lt;BucketDomain&gt;/&lt;Key&gt;?avcvt/3/format/m3u8/vcodec/libx264/s/1280x720</pre>
+                    <div class="qn-card-foot">
+                      <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/dora/audio-and-video-processing-api/12-real-time-transcode" target="_blank" rel="noopener">查看 avcvt 完整规格</a>
+                    </div>
+                  </div>
+                  <div class="qn-card">
+                    <h3>高帧率与音频流支持</h3>
+                    <p>支持 (30, 60] 帧率与转封装，兼容 3gp、m4a、mov 音频流输入；如需持久化输出 MP4 或组合多步管道，请使用「音视频转码」中的 pfop 任务。</p>
+                    <div class="qn-card-foot">
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/processing-mechanism/2-synchronous-processing" target="_blank" rel="noopener">同步处理机制</a>
+                      <a class="qn-inline-link" href="https://www.qiniu.com/prices/dora" target="_blank" rel="noopener">查看转码计费</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="qn-tabpanel" role="tabpanel" id="panel-image-process" aria-labelledby="tab-image-process" ${doraActiveTab !== "image-process" ? "hidden" : ""}>
+                <div class="qn-grid-3">
+                  <div class="qn-card">
+                    <h3>图片瘦身 imageslim</h3>
+                    <p>自动压缩 JPEG/PNG 体积并保持主观观感一致，支持空间级自动开启或 URL 单图按需调用。</p>
+                    <div class="qn-card-foot">
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/image-processing-api/3-image-thin-body-imageslim" target="_blank" rel="noopener">查看文档</a>
+                      <a class="qn-inline-link" href="https://portal.qiniu.com/dora/fop/imageslim" target="_blank" rel="noopener">控制台配置</a>
+                    </div>
+                  </div>
+                  <div class="qn-card">
+                    <h3>基本缩放与裁剪 imageView2</h3>
+                    <p>按宽/高/等比缩放、居中裁剪、格式转 WebP/AVIF，适配商品详情页、瀑布流与多分辨率移动端。</p>
+                    <div class="qn-card-foot">
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/image-processing-api/4-basic-processing-images-imageview2" target="_blank" rel="noopener">查看文档</a>
+                      <a class="qn-inline-link" href="https://portal.qiniu.com/dora/fop/imageprocess" target="_blank" rel="noopener">样式控制台</a>
+                    </div>
+                  </div>
+                  <div class="qn-card">
+                    <h3>水印、全景拼接与动图</h3>
+                    <p>支持文字/图片水印与失败返回原图兜底（watermark）、多图全景拼接（stitch）及多帧动图合成（animate）。</p>
+                    <div class="qn-card-foot">
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/image-processing-api/5-image-watermarking-processing-watermark" target="_blank" rel="noopener">watermark</a>
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/image-processing-api/10-panoramic-view-image-splicing-stitch" target="_blank" rel="noopener">stitch</a>
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/image-processing-api/8-animate" target="_blank" rel="noopener">animate</a>
+                    </div>
+                  </div>
+                </div>
+                <div class="compare-box" aria-label="图片处理参数与体积对比示意">
+                  <div style="font-weight:700;margin-bottom:8px;">URL 参数处理示意（以下为示意数值，非固定压缩承诺，以实际原图测试为准）</div>
+                  <div class="compare-modes" role="group" aria-label="切换图片处理效果">
+                    <button class="compare-btn" type="button" data-img-mode="raw" aria-pressed="${doraImgMode === "raw"}">原图 PNG</button>
+                    <button class="compare-btn" type="button" data-img-mode="slim" aria-pressed="${doraImgMode === "slim"}">图片瘦身 ?imageslim</button>
+                    <button class="compare-btn" type="button" data-img-mode="pipe" aria-pressed="${doraImgMode === "pipe"}">缩放转 WebP + 水印管道</button>
+                  </div>
+                  <pre class="qn-code-block">${curImg.url}</pre>
+                  <div class="compare-metrics">
+                    <div class="compare-metric"><span>输出体积</span><strong>${curImg.size}</strong></div>
+                    <div class="compare-metric"><span>输出规格</span><strong>${curImg.format}</strong></div>
+                    <div class="compare-metric"><span>对比说明</span><strong>${curImg.saving}</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="qn-tabpanel" role="tabpanel" id="panel-file-process" aria-labelledby="tab-file-process" ${doraActiveTab !== "file-process" ? "hidden" : ""}>
+                <div class="qn-callout">
+                  <strong>归属与限制说明（对应官方文档「文件处理 file-processing」）：</strong><span class="qn-mono">html2md</span> 仅转换 MIME 为 <span class="qn-mono">text/html</span> 的网页资源（非 text/html 原样降级返回）、单文件上限 2 MB、当前 Beta 测试阶段暂不收费；不面向 Word/PDF 办公文档格式互转。
+                </div>
+                <div class="qn-grid-2">
+                  <div class="qn-card">
+                    <h3>HTML 转 Markdown（html2md）</h3>
+                    <p>在下载 URL 后拼接 <span class="qn-mono">?html2md</span>，将 Kodo 中的网页内容同步转为结构化 Markdown，适配知识库清洗与归档，亦支持管道与 pfop 异步持久化。</p>
+                    <pre class="qn-code-block">GET https://&lt;BucketDomain&gt;/page.html?html2md  →  Content-Type: text/markdown</pre>
+                    <div class="qn-card-foot">
+                      <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/dora/file-processing/5-html2md" target="_blank" rel="noopener">查看 html2md 文档</a>
+                    </div>
+                  </div>
+                  <div class="qn-card">
+                    <h3>配套文件处理能力</h3>
+                    <p>同属文件处理套件还提供 Markdown 转 HTML（md2html）、多文件打包压缩（mkzip）及文件哈希校验（qhash）。</p>
+                    <div class="qn-card-foot">
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/file-processing/1-md-html-md2html" target="_blank" rel="noopener">md2html</a>
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/file-processing/4-mkzip" target="_blank" rel="noopener">mkzip</a>
+                      <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/file-processing/2-file-hash-value-qhash" target="_blank" rel="noopener">qhash</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="qn-section tint">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>典型应用场景</h2>
+                <p>覆盖电商图文优化、长短视频多端分发、UGC 边转边播与在线教育课件版权保护。</p>
+              </div>
+              <div class="qn-grid-2">
+                <div class="qn-card">
+                  <h3>社交电商商品图文与版权水印</h3>
+                  <p>商品主图通过 imageView2 + imageslim 同步输出 WebP 缩略图缩短加载时间；通过图片/视频水印防止盗图搬运，支持失败返回原图兜底。</p>
+                </div>
+                <div class="qn-card">
+                  <h3>长短视频多端自适应分发</h3>
+                  <p>上传后通过 pfop 工作流自动触发多码率转码（adapt）与 HLS 切片，配合锐智转码（avsmart）在同等主观画质下优化码率与带宽成本（具体降幅随片源编码而异）。</p>
+                </div>
+                <div class="qn-card">
+                  <h3>泛娱乐与 UGC 秒开播放</h3>
+                  <p>海量长尾 UGC 采用实时转码（avcvt）边转边播减少闲置存储，通过 vframe 截取指定帧生成视频封面图。</p>
+                </div>
+                <div class="qn-card">
+                  <h3>在线教育课件版权保护</h3>
+                  <p>输出多清晰度教学视频，叠加品牌水印与 HLS 私有加密切片（pm3u8），配合链接鉴权保护付费课程内容。</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="qn-section surface">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>开发者文档与相关独立 AI 产品</h2>
+                <p>本页聚焦媒体与文件处理；AI 内容审核与识别能力请前往对应独立产品页。</p>
+              </div>
+              ${renderAuthLogoNotice("Dora", 8)}
+              <div class="qn-grid-2">
+                <div class="qn-card">
+                  <h3>开发者文档与接入指南</h3>
+                  <p>覆盖产品简介、同步处理、持久化快速入门（pfop）、工作流模板、管道语法及常见问题。</p>
+                  <div class="qn-card-foot">
+                    <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/0-dora-product-introduction" target="_blank" rel="noopener">产品简介</a>
+                    <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/processing-mechanism/2-synchronous-processing" target="_blank" rel="noopener">同步处理</a>
+                    <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/processing-mechanism/persist/0-persistent-data-processing-pfop" target="_blank" rel="noopener">持久化处理 pfop</a>
+                    <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/console-guide/the-workflow-template" target="_blank" rel="noopener">工作流模板</a>
+                    <a class="qn-inline-link" href="https://developer.qiniu.com/products/dora/processing-mechanism/3-the-pipe" target="_blank" rel="noopener">管道语法</a>
+                    <a class="qn-inline-link" href="https://developer.qiniu.com/faq?space=dora" target="_blank" rel="noopener">Dora FAQ</a>
+                  </div>
+                </div>
+                <div class="qn-card">
+                  <h3>已独立拆分的 AI 识别与审核产品</h3>
+                  <p>如需图片/视频/音频内容审核、人脸核验、票证 OCR 或智能语音识别，请直达独立产品页。</p>
+                  <div class="qn-card-foot">
+                    <a class="qn-btn-sm qn-btn-sm-secondary" href="https://www.qiniu.com/products/censor" target="_blank" rel="noopener">内容审核</a>
+                    <a class="qn-btn-sm qn-btn-sm-secondary" href="https://www.qiniu.com/products/faceid" target="_blank" rel="noopener">人脸核验</a>
+                    <a class="qn-btn-sm qn-btn-sm-secondary" href="https://www.qiniu.com/products/ocr" target="_blank" rel="noopener">票证识别 OCR</a>
+                    <a class="qn-btn-sm qn-btn-sm-secondary" href="https://www.qiniu.com/products/voice" target="_blank" rel="noopener">智能语音</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderMikuLive() {
+        return `
+          <section class="qn-hero">
+            <div class="qn-wrap qn-hero-grid">
+              <div>
+                <div class="qn-eyebrow">云基础服务 · 实时音视频流底座</div>
+                <h1>Miku 快直播</h1>
+                <p class="qn-hero-sub">面向开发者的超低延时直播推拉流分发与流管理云服务</p>
+                <p class="qn-hero-desc">覆盖上行 RTMP / SRT / WebRTC 推流与下行 WebRTC / HTTP-FLV / HLS / QUIC 播放分发，支持直播转码、录制与 Open API 管理；兼容标准推拉流域名配置，降低既有直播业务改造成本。</p>
+                <div class="qn-hero-ctas">
+                  <a class="qn-btn-primary" href="https://portal.qiniu.com/mikustream" target="_blank" rel="noopener">立即使用</a>
+                  <a class="qn-btn-secondary" href="https://www.qiniu.com/prices/mikustream" target="_blank" rel="noopener">查看价格</a>
+                  <a class="qn-text-link" href="https://developer.qiniu.com/products/mikustream/0-miku-live-streaming" target="_blank" rel="noopener">文档中心</a>
+                </div>
+                <div class="qn-hero-note">
+                  <strong>计费说明：</strong>默认按日峰值带宽分区域计费（标准协议按同一时点上下行带宽之和计峰值，超低延时 WHEP 按下行带宽计费），直播转码按时长另计；切换流量或 95 峰值计费可联系商务。
+                </div>
+              </div>
+              <aside class="qn-hero-panel" aria-label="核心传输特性">
+                <h2 class="qn-hero-panel-title">核心传输与播放特性</h2>
+                <ul class="qn-hero-kv">
+                  <li><strong>超低延时链路（WebRTC / WHEP 播放）</strong>相比传统切片拉流协议显著缩短端到端延时，适用于实时互动、赛事与连麦场景（具体延时受网络条件与推流端是否关闭 B 帧影响）。</li>
+                  <li><strong>多区域分发与弱网抗抖动</strong>覆盖中国大陆、港澳台与海外加速区域，面向移动弱网波动优化传输稳定性，支持结合控制台监控观测实时流质量。</li>
+                </ul>
+              </aside>
+            </div>
+          </section>
+
+          ${renderSwitcher("直播选型切换（仅按自研流底座 vs 免开发成品直播间区分）", LIVE_SWITCHER, "miku-live")}
+
+          <section class="qn-section surface">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>推流、分发与终端播放协议矩阵</h2>
+                <p>明确拆开上行推流、云端处理与下行播放协议边界，按终端能力正确选型。</p>
+              </div>
+              <div class="qn-callout warn">
+                <strong>配置前置提醒：</strong>使用超低延时 WebRTC / 快直播播放时，推流端（如 OBS）须<strong>关闭 B 帧</strong>以避免解码花屏与画面抖动，请先阅读
+                <a class="qn-inline-link" href="https://developer.qiniu.com/products/mikustream/0-obs-streaming-excluding-b-frame-guidelines" target="_blank" rel="noopener">《超低延时协议直播 B 帧兼容性指南》</a>。
+              </div>
+              <div class="table-scroll">
+                <table class="qn-table">
+                  <thead>
+                    <tr>
+                      <th>环节</th>
+                      <th>支持协议</th>
+                      <th>典型客户端与限制说明</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>上行推流（Ingest）</strong></td>
+                      <td>RTMP、SRT、WebRTC（WHIP）</td>
+                      <td>OBS、FFmpeg、移动端推流 SDK；超低延时播放链路须在推流端关闭 B 帧编码。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>云端流处理</strong></td>
+                      <td>直播转码、直播录制、推流鉴权、回调通知</td>
+                      <td>录制文件写回 Kodo 存储；直播转码按输出清晰度与转码时长单独计费。</td>
+                    </tr>
+                    <tr>
+                      <td><strong>下行播放（Playback）</strong></td>
+                      <td>WebRTC（WHEP）、HTTP-FLV、HLS、QUIC</td>
+                      <td>WebRTC 面向低延时互动观看；HLS 面向广兼容弱交互观看（原生切片延时高于 WebRTC）。</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="qn-section tint">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>低延时对比演示</h2>
+                <p>采用标准 <span class="qn-mono">MP4（H.264 + AAC）</span> 跨端兼容播放，慢网或视频加载异常时自动提供文字对照说明。</p>
+              </div>
+              ${renderMediaStage(
+                "传统切片协议 vs Miku 快直播同源时钟延时对照",
+                "同源推流下，对比传统切片拉流协议与 Miku 快直播 WebRTC 低延时拉流的同步时钟画面差异：主播口播与观众互动响应更及时，实际延时表现取决于网络链路质量及推流端是否已按指南关闭 B 帧。"
+              )}
+            </div>
+          </section>
+
+          <section class="qn-section surface">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>开发者接入、AI 工具与文档中心</h2>
+                <p>将快速入门、流管理 API、OBS 兼容指南与 AI 自动化工具统一收口至接入区。</p>
+              </div>
+              ${renderAuthLogoNotice("Miku 快直播（现网含斗鱼、虎牙、爱奇艺、网易）", 4)}
+              <div class="qn-grid-3">
+                <div class="qn-card">
+                  <h3>快速入门与流管理 API</h3>
+                  <p>创建直播空间、绑定推拉流域名、生成鉴权推流地址并调用 Open API 管理直播流。</p>
+                  <div class="qn-card-foot">
+                    <a class="qn-inline-link" href="https://developer.qiniu.com/products/mikustream/1-mikustream-quick-start" target="_blank" rel="noopener">快速入门</a>
+                    <a class="qn-inline-link" href="https://developer.qiniu.com/products/mikustream/0-mikustream-live-an-overview-of-the-api" target="_blank" rel="noopener">API 概览</a>
+                  </div>
+                </div>
+                <div class="qn-card">
+                  <h3>推流端兼容指南</h3>
+                  <p>OBS Studio 与编码器关闭 B 帧参数指引，避免 B 帧导致的 WebRTC 解码花屏与画面抖动。</p>
+                  <div class="qn-card-foot">
+                    <a class="qn-inline-link" href="https://developer.qiniu.com/products/mikustream/0-obs-streaming-excluding-b-frame-guidelines" target="_blank" rel="noopener">OBS 无 B 帧指南</a>
+                  </div>
+                </div>
+                <div class="qn-card">
+                  <h3>AI 自动化接入（Skill &amp; MCP）</h3>
+                  <p>供编码代理与自动化运维直接调用七牛直播空间的 Skill 规范与 MCP Server 指南。</p>
+                  <div class="qn-card-foot">
+                    <a class="qn-inline-link" href="https://www.qiniu.com/products/miku-live/agent-skill" target="_blank" rel="noopener">Miku-Live Skill</a>
+                    <a class="qn-inline-link" href="https://developer.qiniu.com/products/mikustream/1-miku-live-streaming-mcp-server" target="_blank" rel="noopener">直播 MCP Server</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderQvs() {
+        return `
+          <section class="qn-hero">
+            <div class="qn-wrap qn-hero-grid">
+              <div>
+                <div class="qn-eyebrow">云基础服务 · 物联网与视频监控上云</div>
+                <h1>视频监控 QVS</h1>
+                <p class="qn-hero-sub">面向摄像头、NVR 与监控平台的云端视频接入、直播预览、录像存储与 Open API</p>
+                <p class="qn-hero-desc">业务后台直接调用 QVS Open API 与多协议播放流，无需迁移既有应用服务器；原生衔接 Kodo 存储与 Dora 媒体后处理。</p>
+                <div class="qn-hero-ctas">
+                  <a class="qn-btn-primary" href="https://portal.qiniu.com/qvs" target="_blank" rel="noopener">立即使用</a>
+                  <a class="qn-btn-secondary" href="https://www.qiniu.com/prices/qvs" target="_blank" rel="noopener">查看价格</a>
+                  <a class="qn-text-link" data-consult-intent="qvs_hero" href="${buildConsultHref("qvs", "hero", "consult")}" target="_blank" rel="noopener">方案咨询</a>
+                </div>
+                ${renderConsultHint("视频监控 QVS · 设备规模与接入协议（GB28181/RTMP/ONVIF）")}
+              </div>
+              <aside class="qn-hero-panel" aria-label="QVS 与 Kodo 和 Dora 职责链">
+                <h2 class="qn-hero-panel-title">职责分工（QVS → Kodo → Dora）</h2>
+                <ul class="qn-hero-kv">
+                  <li><strong>1. QVS 负责设备接入、录制与截帧</strong>承担 GB28181 / RTMP / RTSP / ONVIF 流接入、实时多协议预览、云端按需/全天录像及实时/定时截帧。</li>
+                  <li><strong>2. Kodo 负责录像与截图持久化</strong>录像分片与截帧图片直接写入关联对象存储 Kodo 空间，按业务需求配置生命周期规则管理留存时长。</li>
+                  <li><strong>3. Dora 负责截帧后图片与录像处理</strong>对已入库的截帧图或录像按需调用 Dora 进行缩放、水印或离线转码（截帧动作本身由 QVS 完成）。</li>
+                </ul>
+              </aside>
+            </div>
+          </section>
+
+          <section class="qn-section surface">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>四类设备接入方式与网络前提</h2>
+                <p>按设备所在网络环境选择对应协议，清晰区分主动上云与平台回源拉流的网络条件。</p>
+              </div>
+              <div class="table-scroll">
+                <table class="qn-table">
+                  <thead>
+                    <tr>
+                      <th>接入方式</th>
+                      <th>适用设备</th>
+                      <th>网络与端口前提</th>
+                      <th>鉴权与文档</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>GB/T 28181 国标注册</strong></td>
+                      <td>国标 IPC、NVR、下级平台</td>
+                      <td>设备主动注册上云，<strong>无需公网 IP</strong>；信令支持 UDP 与 SIP over TCP。</td>
+                      <td>国标 SIP ID + 注册密码</td>
+                    </tr>
+                    <tr>
+                      <td><strong>RTMP 主动推流</strong></td>
+                      <td>支持 RTMP 推流的摄像头或网关</td>
+                      <td>设备主动外联上云，<strong>无需公网 IP</strong>。</td>
+                      <td>推流鉴权 URL Token</td>
+                    </tr>
+                    <tr>
+                      <td><strong>RTSP / RTMP / FLV / HLS 平台拉流</strong></td>
+                      <td>已有可访问流地址的源站或网关</td>
+                      <td>QVS 主动回源拉流，源流地址须公网或专线可达。</td>
+                      <td>源流鉴权参数</td>
+                    </tr>
+                    <tr>
+                      <td><strong>ONVIF 协议接入</strong></td>
+                      <td>支持 ONVIF 的网络摄像头 / NVR</td>
+                      <td>须配置公网 IP 或内网穿透映射 <strong>ONVIF 控制端口（默认 80）</strong>与 <strong>RTSP 流端口（默认 554）</strong>。</td>
+                      <td><a class="qn-inline-link" href="https://developer.qiniu.com/products/qvs/8-onvif-access-process" target="_blank" rel="noopener">ONVIF 接入流程</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="qn-section tint">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>典型业务场景</h2>
+                <p>针对连锁门店、园区工地与智能摄像硬件提供可落地的协议接入与云端托管方案。</p>
+              </div>
+              <div class="qn-grid-3">
+                <div class="qn-card">
+                  <h3>连锁门店与明厨亮灶</h3>
+                  <p>门店 NVR 通过 GB/T 28181 主动注册上云，无需门店固定公网 IP；督导与公众经 HTTP-FLV / HLS 在 H5 与小程序巡店，录像按需存 Kodo 并通过生命周期规则自定义留存周期。</p>
+                </div>
+                <div class="qn-card">
+                  <h3>园区与工地安防巡检</h3>
+                  <p>多品牌 IPC 经国标或 RTMP 汇入 QVS 空间，业务后台通过 Open API 批量调阅实时画面、触发定时截帧落 Kodo，并联动 Dora 叠加时间戳水印归档。</p>
+                </div>
+                <div class="qn-card">
+                  <h3>智能摄像硬件云托管</h3>
+                  <p>硬件厂商集成 RTMP / WebRTC 通道实现低延时远程看护与录像回放，通过服务端 Java / Go SDK 与既有会员账号体系安全鉴权绑定。</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="qn-section surface">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>四步接入流程、失败排查与开发资源</h2>
+                <p>保留官方规范终态文档、常见问题排查与服务端 SDK 源码仓库入口。</p>
+              </div>
+              <ol class="qn-steps">
+                <li class="qn-step"><span class="qn-step-num">1</span><h3>确认协议与网络</h3><p>内网设备优先选 GB28181 或 RTMP；ONVIF 确认公网 IP 或 80/554 端口映射。</p></li>
+                <li class="qn-step"><span class="qn-step-num">2</span><h3>创建空间与鉴权</h3><p>在 QVS 控制台新建监控空间、绑定关联 Kodo 存储并配置域名与防盗链。</p></li>
+                <li class="qn-step"><span class="qn-step-num">3</span><h3>多协议预览播放</h3><p>获取 RTMP / HTTP-FLV / HLS / WebRTC 播放地址嵌入 Web、App 或小程序。</p></li>
+                <li class="qn-step"><span class="qn-step-num">4</span><h3>录像截帧与排查</h3><p>配置 QVS 录制/截帧落 Kodo 与 Dora 后处理；设备离线或拉流失败可查阅 QVS FAQ 排查。</p></li>
+              </ol>
+              <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:12px;">
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/qvs/product-introduction/0-qvs-product-overview" target="_blank" rel="noopener">产品概述</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/qvs/0-qvs-quick-start" target="_blank" rel="noopener">快速入门</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/qvs/0-summary-of-the-api" target="_blank" rel="noopener">Open API 文档</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/faq?space=qvs" target="_blank" rel="noopener">接入失败排查 FAQ</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://github.com/qiniu/java-sdk/tree/master/src/main/java/com/qiniu/qvs" target="_blank" rel="noopener">服务端 Java SDK</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://github.com/qiniu/api.v7/tree/master/qvs" target="_blank" rel="noopener">服务端 Go SDK</a>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderEntLive() {
+        return `
+          <section class="qn-hero">
+            <div class="qn-wrap qn-hero-grid">
+              <div>
+                <div class="qn-eyebrow">行业通用解决方案 · 企业级成品直播间</div>
+                <h1>企业直播解决方案</h1>
+                <p class="qn-hero-sub">覆盖营销获客、内部培训、金融路演与大型发布会的企业级直播服务</p>
+                <p class="qn-hero-desc">按团队研发投入提供三类交付形态：开箱即用的公有云 SaaS 成品直播间、面向自有会员/商城系统的 aPaaS SDK/API 集成，以及混合云与私有化部署。</p>
+                <div class="qn-hero-ctas">
+                  <a class="qn-btn-primary" data-consult-intent="ent_live_hero" href="${buildConsultHref("ent_live", "hero", "consult")}" target="_blank" rel="noopener">方案咨询</a>
+                  <a class="qn-btn-secondary" href="?page=miku-live">了解自研快直播</a>
+                </div>
+                ${renderConsultHint("企业直播 · 期望交付模式（SaaS / aPaaS 集成 / 私有化）与预计并发")}
+              </div>
+              <aside class="qn-hero-panel" aria-label="核心观众与互动能力">
+                <h2 class="qn-hero-panel-title">全端观看与企业运营闭环</h2>
+                <ul class="qn-hero-kv">
+                  <li><strong>免下载多端覆盖</strong>支持 H5、微信小程序、App 内嵌与 PC 网页观看，支持多平台同步转推。</li>
+                  <li><strong>营销与权限管控</strong>提供白名单/手机号/付费观看鉴权、签到抽奖、问卷表单、商品卡片与观众行为统计导出。</li>
+                </ul>
+              </aside>
+            </div>
+          </section>
+
+          ${renderSwitcher("直播选型切换（仅按自研流底座 vs 免开发成品直播间区分）", LIVE_SWITCHER, "ent-live")}
+
+          <section class="qn-section surface">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>三种交付模式、研发投入与评估边界</h2>
+                <p>清晰拆分「免开发直接开播」与「需要企业研发对接自有系统」，避免误判前置研发投入。</p>
+              </div>
+              <div class="table-scroll">
+                <table class="qn-table">
+                  <thead>
+                    <tr>
+                      <th>交付模式</th>
+                      <th>适用客户与场景</th>
+                      <th>企业侧研发投入</th>
+                      <th>计费与交付下一步</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>公有云 SaaS 成品直播间</strong></td>
+                      <td>市场活动、发布会、企业内训，希望当日快速开播</td>
+                      <td><strong>免开发</strong>：后台创建直播间即可分享 H5 / 小程序链接</td>
+                      <td>按并发套餐或流量报价；咨询预约产品演示</td>
+                    </tr>
+                    <tr>
+                      <td><strong>aPaaS SDK / API 集成</strong></td>
+                      <td>需打通企业自有 App、会员账号、CRM 或交易商城（如在线课程系统）</td>
+                      <td><strong>需企业研发联调</strong>：调用直播间管理 API 与账号/商品回调接口</td>
+                      <td>按集成模块与阶梯用量报价；咨询预约架构评审</td>
+                    </tr>
+                    <tr>
+                      <td><strong>混合云 / 私有化部署</strong></td>
+                      <td>数据留存内网或有定制安全合规要求的政企与金融机构</td>
+                      <td><strong>联合实施</strong>：由交付团队与企业运维对接专网与服务器资源</td>
+                      <td>按节点规模与维保周期项目制评估报价</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="qn-section tint">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>典型行业交付实践</h2>
+                <p>覆盖医疗科普、金融投教路演与在线职教三大场景，支持按同款模式预约方案演示。</p>
+              </div>
+              ${renderAuthLogoNotice("企业直播（现网含复星健康、东莞证券、三节课）", 3)}
+              <div class="qn-grid-3">
+                <div class="qn-card">
+                  <h3>医疗健康科普直播（SaaS 开播）</h3>
+                  <p>面向医生线上科普与患教互动，通过 SaaS 直播间配置微信 H5 分享、预约提醒与多地连麦，无需额外组建音视频研发团队。</p>
+                  <div class="qn-card-foot">
+                    <a class="qn-btn-sm qn-btn-sm-secondary" data-consult-intent="ent_live_case_healthcare" href="${buildConsultHref("ent_live", "case_healthcare", "consult")}" target="_blank" rel="noopener">咨询同款医疗方案</a>
+                  </div>
+                  ${renderConsultHint("企业直播 · 医疗健康 SaaS 直播间方案")}
+                </div>
+                <div class="qn-card">
+                  <h3>证券金融投教路演（权限控制 + 多平台分发）</h3>
+                  <p>支持观看权限校验、敏感词过滤、录播回放存档与多渠道同步转推，适配投教与路演场景（具体合规审计要求以项目交付评估为准）。</p>
+                  <div class="qn-card-foot">
+                    <a class="qn-btn-sm qn-btn-sm-secondary" data-consult-intent="ent_live_case_finance" href="${buildConsultHref("ent_live", "case_finance", "consult")}" target="_blank" rel="noopener">咨询同款金融方案</a>
+                  </div>
+                  ${renderConsultHint("企业直播 · 证券金融投教路演方案")}
+                </div>
+                <div class="qn-card">
+                  <h3>在线职业教育课程（aPaaS API 集成）</h3>
+                  <p>通过 aPaaS 接口将直播间与企业既有课程体系、学员账号及转化商品卡打通，自动回传观看时长与签到数据至自有后台。</p>
+                  <div class="qn-card-foot">
+                    <a class="qn-btn-sm qn-btn-sm-secondary" data-consult-intent="ent_live_case_edu" href="${buildConsultHref("ent_live", "case_edu", "consult")}" target="_blank" rel="noopener">咨询同款集成方案</a>
+                  </div>
+                  ${renderConsultHint("企业直播 · 在线职教 aPaaS API 集成方案")}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="qn-section surface">
+            <div class="qn-wrap">
+              <div class="qn-card" style="background:var(--qn-selected);border-color:var(--qn-selected-line);">
+                <h3>预约企业直播方案演示与报价评估</h3>
+                <p>进入官网咨询表单后，请在「需求描述」中注明活动场次、预计并发与交付模式（SaaS / aPaaS / 私有化）；如需紧急对接可致电 400-808-9176 转 1。</p>
+                <div class="qn-card-foot">
+                  <a class="qn-btn-primary" data-consult-intent="ent_live_bottom" href="${buildConsultHref("ent_live", "bottom_cta", "consult")}" target="_blank" rel="noopener">立即咨询方案</a>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderMikuRta() {
+        return `
+          <section class="qn-hero">
+            <div class="qn-wrap qn-hero-grid">
+              <div>
+                <div class="qn-eyebrow">云基础服务 · 全双工实时语音 AI</div>
+                <h1>Miku RTA 实时语音智能体</h1>
+                <p class="qn-hero-sub">面向智能硬件（如 ESP32）、AI 陪伴、智能客服与口语教学的端到端实时语音对话引擎</p>
+                <p class="qn-hero-desc">原生支持自然语音打断（Interrupt）、多轮记忆、联网搜索与工具调用，提供 WebSocket 与 WebRTC 实时音频流接入。本页聚焦 AI 语音智能体，不与传统营销直播混排。</p>
+                <div class="qn-hero-ctas">
+                  <a class="qn-btn-primary" href="https://portal.qiniu.com/mikurta/overview" target="_blank" rel="noopener">进入控制台</a>
+                  <a class="qn-btn-secondary" href="https://rta-agent.qiniu.com/" target="_blank" rel="noopener">在线体验（需登录）</a>
+                  <a class="qn-text-link" href="https://developer.qiniu.com/products/rta/0-miku-rta-overview" target="_blank" rel="noopener">文档中心</a>
+                  <a class="qn-text-link" data-consult-intent="miku_rta_hero" href="${buildConsultHref("miku_rta", "hero", "consult")}" target="_blank" rel="noopener">方案咨询</a>
+                </div>
+                <div class="qn-hero-note">
+                  <strong>登录与麦克风前提：</strong>「进入控制台」与「在线体验」均需登录七牛云账号，语音体验还需授予浏览器麦克风权限；暂不登录或未开麦克风时，可先浏览下方硬件演示与公开接入文档。${renderConsultHint("Miku RTA · 硬件/应用场景与预计并发额度")}
+                </div>
+              </div>
+              <aside class="qn-hero-panel" aria-label="核心实时对话能力">
+                <h2 class="qn-hero-panel-title">核心语音交互特性</h2>
+                <ul class="qn-hero-kv">
+                  <li><strong>全双工随时打断（Interrupt）</strong>用户在智能体播报过程中可直接开口插话，服务端即时中止当前音频下发并进入新一轮理解。</li>
+                  <li><strong>硬件端与多端低门槛接入</strong>兼顾嵌入式 MCU（ESP32 等）轻量 WebSocket 音频帧推流与 Web/App 端 WebRTC 传输。</li>
+                </ul>
+              </aside>
+            </div>
+          </section>
+
+          <section class="qn-section surface">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>ESP32 智能硬件实时语音打断与多轮对话演示</h2>
+                <p>展示嵌入式开发板在全双工语音对话中的实时打断（Interrupt）与联网检索回复效果。</p>
+              </div>
+              ${renderMediaStage(
+                "ESP32 智能硬件实时语音打断与多轮对话实录",
+                "开发板（ESP32）通过 WebSocket 建立 Miku RTA 会话，用户连续发出语音提问、中途语音打断并追问天气与日程；服务端在打断事件触发后立即停止当前播报并结合联网搜索给出新一轮语音回复。"
+              )}
+            </div>
+          </section>
+
+          <section class="qn-section tint">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>计费规则与会话时长额度说明</h2>
+                <p>严格对齐官方文档《计费概述》（<span class="qn-mono">0-billing-overview</span>），明确区分「费用计费依据」与「准入额度限制」。</p>
+              </div>
+              <div class="table-scroll">
+                <table class="qn-table">
+                  <thead>
+                    <tr>
+                      <th>维度</th>
+                      <th>作用与计量单位</th>
+                      <th>查看与处理路径</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>模型 Token 用量（计费项）</strong></td>
+                      <td>按模型 <span class="qn-mono">input_tokens</span> / <span class="qn-mono">output_tokens</span> 计费（输入用量<strong>可能</strong>包含历史上下文；具体输入/输出计价规则与单价以控制台与商务合同为准）</td>
+                      <td>单轮展示用量看 <span class="qn-mono">response.done</span> 的 <span class="qn-mono">response.usage</span>（缺失或为 null 显示「暂无用量数据」）；实际费用见七牛云控制台账单</td>
+                    </tr>
+                    <tr>
+                      <td><strong>会话时长额度（准入限制）</strong></td>
+                      <td>以<strong>秒</strong>为单位，用于会话准入与使用限制，按目标模型与接入方式独立核算额度池</td>
+                      <td>在 <a class="qn-inline-link" href="https://developer.qiniu.com/products/rta/2-realtime-management" target="_blank" rel="noopener">会话与资源管理</a> 查询对应额度池；并发、单次会话及音色限制见 <a class="qn-inline-link" href="https://developer.qiniu.com/products/rta/1-quota-and-limits" target="_blank" rel="noopener">额度与限制</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="qn-callout" style="margin-top:16px;margin-bottom:0;">
+                <strong>单轮用量字段展示示例（仅说明读数口径，不代表统一单价或固定扣减公式）：</strong>某轮回复中 <span class="qn-mono">response.usage</span> 返回 <span class="qn-mono">input_tokens: 4,200</span>、<span class="qn-mono">output_tokens: 1,100</span>、<span class="qn-mono">total_tokens: 5,300</span>（输入可能含多轮上下文）。实际输入/输出分别计价方式、单价、出账周期与时长额度扣减口径，均以七牛云控制台账单及商务合同为准。
+              </div>
+            </div>
+          </section>
+
+          <section class="qn-section surface">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>三步快速接入与开发文档</h2>
+                <p>登录控制台获取 API Key 后，即可通过 WebSocket 或 WebRTC 快速建立全双工实时语音会话。</p>
+              </div>
+              <ol class="qn-steps">
+                <li class="qn-step"><span class="qn-step-num">1</span><h3>控制台获取 API Key</h3><p>登录 Miku RTA 控制台创建应用并获取鉴权密钥，核对目标模型并发与会话时长额度。</p></li>
+                <li class="qn-step"><span class="qn-step-num">2</span><h3>创建会话配置音色</h3><p>指定对话模型、系统提示词、音色与工具能力，开启全双工打断事件。</p></li>
+                <li class="qn-step"><span class="qn-step-num">3</span><h3>接入实时音频流</h3><p>硬件与后端选 WebSocket 音频帧接入，Web 与移动端选 WebRTC 通道；收到首包音频回复即接入成功。</p></li>
+              </ol>
+              <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/rta/1-miku-rta-quick-start" target="_blank" rel="noopener">快速入门</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/rta/4-media-access" target="_blank" rel="noopener">WebSocket 接入</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/rta/5-webrtc-access" target="_blank" rel="noopener">WebRTC 接入</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/rta/0-billing-overview" target="_blank" rel="noopener">计费概述</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/rta/1-quota-and-limits" target="_blank" rel="noopener">额度与限制</a>
+                <a class="qn-text-link" href="?page=miku-live">需要传统音视频直播分发？前往 Miku 快直播</a>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderDdos() {
+        return `
+          <section class="qn-hero">
+            <div class="qn-wrap qn-hero-grid">
+              <div>
+                <div class="qn-eyebrow">云基础服务 · 网络与传输层抗 D 防护</div>
+                <h1>DDoS 高防</h1>
+                <p class="qn-hero-sub">抵御 SYN / UDP / ICMP Flood 等网络层与传输层大流量 DDoS 攻击</p>
+                <p class="qn-hero-desc">承接官网首页「业务安全防护」默认入口；通过独立 BGP 高防 IP 牵引清洗恶意流量并将正常业务回源，同时保护七牛云上与外部公有云/IDC 源站。</p>
+                <div class="qn-hero-ctas">
+                  <a class="qn-btn-primary" href="https://portal.qiniu.com/qvm/security/new-bgp" target="_blank" rel="noopener">前往控制台</a>
+                  <a class="qn-btn-secondary" data-consult-intent="ddos_hero" href="${buildConsultHref("ddos", "hero", "consult")}" target="_blank" rel="noopener">方案咨询</a>
+                </div>
+                <div class="qn-hero-note">
+                  <strong>防护层级提示：</strong>七牛云上资源默认免费开启 500 Mbps ~ 5 Gbps 基础防护；如需更高清洗峰值或保护外部公有云/IDC 源站，请选用经典版或企业版独立高防 IP。${renderConsultHint("DDoS 高防 · 版本（经典版/企业版）与预计保底防护带宽")}
+                </div>
+              </div>
+              <aside class="qn-hero-panel" aria-label="DDoS 接入核心前提">
+                <h2 class="qn-hero-panel-title">源站保护与接入前提</h2>
+                <ul class="qn-hero-kv">
+                  <li><strong>域名 / 端口牵引方式</strong>网站业务通过 CNAME 指向高防域名，非网站（TCP/UDP）业务通过端口转发指向高防 IP。</li>
+                  <li><strong>先放行回源段，再切流并隐藏源站 IP</strong>切换流量前先在源站防火墙放行高防回源 IP 段并验证连通性，上线后隐藏真实源站 IP 防止绕过清洗。</li>
+                </ul>
+              </aside>
+            </div>
+          </section>
+
+          ${renderSwitcher("安全三层防护分流（明确网络层高防、应用层 WAF 与 HTTPS 证书边界）", SECURITY_SWITCHER, "ddos")}
+
+          <section class="qn-section surface">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>三档 DDoS 防护规格、控制台与文档对照</h2>
+                <p>按云上免费基础防护与独立高防 IP 分层选型，保护网站与非网站（TCP/UDP）源站稳定在线。</p>
+              </div>
+              <div class="table-scroll">
+                <table class="qn-table">
+                  <thead>
+                    <tr>
+                      <th>防护档位</th>
+                      <th>适用范围与防御能力</th>
+                      <th>规格与升降配口径（对齐官方价格表）</th>
+                      <th>操作入口与规范文档</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>云上基础防护</strong><br /><span class="qn-tag ok">默认免费开启</span></td>
+                      <td>仅限七牛云上资源（云主机等），默认提供 <strong>500 Mbps ~ 5 Gbps</strong> 基础防护；超阈值触发黑洞保护</td>
+                      <td>无需单独购买，七牛云资源默认免费生效</td>
+                      <td>
+                        <a class="qn-inline-link" href="https://developer.qiniu.com/products/qvm/network-security/0-qiniu-black-hole-strategy" target="_blank" rel="noopener">查看文档：黑洞策略 FAQ</a>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>经典版 DDoS 高防 IP</strong><br /><span class="qn-tag">独立清洗 IP</span></td>
+                      <td>适用于七牛云及外部源站，支持端口转发与网站防护，保底 <strong>30 Gbps</strong> 起 + 弹性防护</td>
+                      <td><strong>保底防护带宽 / 转发规则数（默认 60 条）/ 预付费业务带宽：只升不降</strong>；<strong>弹性防护带宽（按天按量后付费）：支持调高与调低</strong>。标准价见文档，实时报价见控制台或咨询</td>
+                      <td>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                          <a class="qn-btn-sm qn-btn-sm-primary" href="https://portal.qiniu.com/qvm/security/bgpip" target="_blank" rel="noopener">经典版控制台</a>
+                          <a class="qn-btn-sm qn-btn-sm-secondary" data-consult-intent="ddos_classic" href="${buildConsultHref("ddos", "tier_classic", "consult")}" target="_blank" rel="noopener">咨询经典版</a>
+                          <a class="qn-inline-link" href="https://developer.qiniu.com/products/qvm/network-security/classic-ddos-protection/0-ddos-product-overview" target="_blank" rel="noopener">查看文档</a>
+                          <a class="qn-inline-link" href="https://developer.qiniu.com/products/qvm/network-security/classic-ddos-protection/buying-guide/0-security-ddos-ip-price-list" target="_blank" rel="noopener">价格表</a>
+                        </div>
+                        ${renderConsultHint("DDoS 经典版高防 IP · 预计保底防护与转发规则数")}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>企业版 DDoS 高防 IP</strong><br /><span class="qn-tag">多线 BGP</span></td>
+                      <td>多线 BGP 高防 IP，面向对全国低时延与高可靠防护有要求的混合云业务，保底 <strong>30 Gbps</strong> 起 + 弹性</td>
+                      <td>按保底防护 + 弹性防护 + 业务带宽、防护域名数与业务 QPS 组合计费；具体起配规格与实时报价以控制台选配或商务确认为准</td>
+                      <td>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                          <a class="qn-btn-sm qn-btn-sm-primary" href="https://portal.qiniu.com/qvm/security/new-bgp" target="_blank" rel="noopener">企业版控制台</a>
+                          <a class="qn-btn-sm qn-btn-sm-secondary" data-consult-intent="ddos_enterprise" href="${buildConsultHref("ddos", "tier_enterprise", "consult")}" target="_blank" rel="noopener">咨询企业版</a>
+                          <a class="qn-inline-link" href="https://developer.qiniu.com/products/qvm/network-security/new-bgp-high-ip" target="_blank" rel="noopener">查看文档</a>
+                        </div>
+                        ${renderConsultHint("DDoS 企业版多线 BGP 高防 IP · 预计保底防护与业务带宽")}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="margin-top:20px;">
+                ${renderAuthLogoNotice("DDoS 高防（现网含轮播客户标识）", 3)}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderWaf() {
+        return `
+          <section class="qn-hero">
+            <div class="qn-wrap qn-hero-grid">
+              <div>
+                <div class="qn-eyebrow">云基础服务 · Web 应用层安全防护</div>
+                <h1>Web 应用防火墙 WAF</h1>
+                <p class="qn-hero-sub">防御 SQL 注入、XSS、CSRF、Webshell 上传、0day 漏洞利用、应用层 CC 与恶意 Bot</p>
+                <p class="qn-hero-desc">支持混合云防护（七牛云、其他公有云与线下 IDC 源站），通过 DNS CNAME 代理转发流量完成实时清洗与风险拦截，无需改动业务源码。</p>
+                <div class="qn-hero-ctas">
+                  <a class="qn-btn-primary" href="https://portal.qiniu.com/qvm/security/waf" target="_blank" rel="noopener">立即购买</a>
+                  <a class="qn-btn-secondary" href="#specs">查看套餐规格</a>
+                  <a class="qn-text-link" data-consult-intent="waf_hero" href="${buildConsultHref("waf", "hero", "consult")}" target="_blank" rel="noopener">方案咨询</a>
+                </div>
+                <div class="qn-hero-note">
+                  <strong>购买与计费提示：</strong>目前 WAF 仅支持包年包月预付费，到期后服务自动停止，创建、升级与续费后均不支持退款；点击「查看套餐规格」可核对三档配额，实时价格以控制台为准。${renderConsultHint("Web 应用防火墙 WAF · 目标版本（高级/企业/旗舰）与域名数")}
+                </div>
+              </div>
+              <aside class="qn-hero-panel" aria-label="WAF 安全接入顺序">
+                <h2 class="qn-hero-panel-title">CNAME 接入四项前置步骤（按防中断顺序）</h2>
+                <ul class="qn-hero-kv">
+                  <li><strong>1. 内地节点须具备 ICP 备案</strong>中国内地防护节点仅支持已完成工信部 ICP 备案的域名接入。</li>
+                  <li><strong>2. HTTPS 须先上传或关联有效 SSL 证书</strong>防护 HTTPS 站点前需在 WAF 控制台完成域名证书配置。</li>
+                  <li><strong>3. 先在源站放行 WAF 回源 IP 段并验证连通性</strong>避免切换流量瞬间源站防火墙误拦截 WAF 正常回源请求导致中断。</li>
+                  <li><strong>4. 最后修改 DNS 解析至 WAF CNAME</strong>确认回源连通正常后，再将业务域名 DNS 解析切至 WAF 防护域名。</li>
+                </ul>
+              </aside>
+            </div>
+          </section>
+
+          ${renderSwitcher("安全三层防护分流（明确网络层高防、应用层 WAF 与 HTTPS 证书边界）", SECURITY_SWITCHER, "waf")}
+
+          <section id="specs" class="qn-section surface hash-anchor-target">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>套餐规格、核心功能差异与购买条款</h2>
+                <p>严格对齐官方文档《套餐和规格说明》（<span class="qn-mono">1-waf-specs</span>）与《计费方式和定价》（<span class="qn-mono">2-pay-method</span>）；区分平台集群总能力与单实例配额。</p>
+              </div>
+              <div class="qn-callout warn">
+                <strong>重要购买与退款条款（官方《计费方式和定价》硬约束）：</strong>目前 WAF <strong>仅支持包年包月预付费购买</strong>，套餐到期后服务将<strong>自动停止</strong>；该产品<strong>创建、升级和续费后均不支持退款</strong>。具体实时价格以七牛云控制台选购页为准。
+              </div>
+              <div class="table-scroll">
+                <table class="qn-table">
+                  <thead>
+                    <tr>
+                      <th>规格项</th>
+                      <th>高级版</th>
+                      <th>企业版</th>
+                      <th>旗舰版</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>业务并发请求峰值 QPS</strong></td>
+                      <td>2,000 QPS</td>
+                      <td>5,000 QPS</td>
+                      <td>&gt;10,000 QPS（具体高并发选配以控制台或商务确认为准）</td>
+                    </tr>
+                    <tr>
+                      <td><strong>业务带宽阈值（源站在资源池一）</strong></td>
+                      <td>50 Mbps</td>
+                      <td>100 Mbps</td>
+                      <td>200 Mbps</td>
+                    </tr>
+                    <tr>
+                      <td><strong>业务带宽阈值（源站不在资源池一）</strong></td>
+                      <td>10 Mbps</td>
+                      <td>30 Mbps</td>
+                      <td>50 Mbps</td>
+                    </tr>
+                    <tr>
+                      <td><strong>默认可防护一级域名数</strong></td>
+                      <td>1 个（更多域名可加购域名独享资源包，具体以控制台为准）</td>
+                      <td>同左</td>
+                      <td>同左</td>
+                    </tr>
+                    <tr>
+                      <td><strong>基础 Web 攻击与内置 HTTP CC 防护</strong></td>
+                      <td>支持</td>
+                      <td>支持</td>
+                      <td>支持</td>
+                    </tr>
+                    <tr>
+                      <td><strong>HTTP/2、非标准端口、自定义规则组、0day 深度学习</strong></td>
+                      <td>不支持</td>
+                      <td><strong>支持</strong></td>
+                      <td><strong>支持</strong></td>
+                    </tr>
+                    <tr>
+                      <td><strong>主动防御</strong></td>
+                      <td>不支持</td>
+                      <td>不支持</td>
+                      <td><strong>支持</strong></td>
+                    </tr>
+                    <tr>
+                      <td><strong>可选付费增值服务</strong></td>
+                      <td colspan="3">域名独享资源包、智能负载均衡、数据风控、合法爬虫管理、App 防护（购买时或升级时按需加购）</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style="font-size:13.5px;color:var(--qn-secondary);margin-top:12px;">
+                注：「源站在资源池一」指源站位于七牛云指定资源池一区域；其他七牛云区域及外部公有云/IDC 源站均适用「源站不在资源池一」带宽阈值。
+              </p>
+              <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+                <a class="qn-btn-primary" href="https://portal.qiniu.com/qvm/security/waf" target="_blank" rel="noopener">前往控制台查看实时价格并购买</a>
+                <a class="qn-btn-secondary" data-consult-intent="waf_specs" href="${buildConsultHref("waf", "specs", "consult")}" target="_blank" rel="noopener">高并发/定制方案咨询</a>
+              </div>
+              ${renderConsultHint("Web 应用防火墙 WAF · 高并发/旗舰版或定制扩展需求")}
+            </div>
+          </section>
+
+          <section class="qn-section tint">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>官方接入文档</h2>
+              </div>
+              ${renderAuthLogoNotice("WAF（现网含 8 家客户标识）", 8)}
+              <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/qvm/network-security/web/0-functions" target="_blank" rel="noopener">WAF 功能与接入方式</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/qvm/network-security/web/1-waf-specs" target="_blank" rel="noopener">套餐和规格说明</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/qvm/network-security/web/2-pay-method" target="_blank" rel="noopener">计费方式和定价</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/qvm/network-security/web/web-protect/section-gkkljc/0-operate-domain" target="_blank" rel="noopener">域名接入操作指南</a>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderSsl() {
+        const cell = SSL_MATRIX[sslSelectedCell];
+        const safeBrandIdx = cell.sellable ? Math.min(sslSelectedBrandIdx, cell.brands.length - 1) : 0;
+        const activeBrand = cell.sellable ? cell.brands[safeBrandIdx] : null;
+        const safeTermIdx = activeBrand ? Math.min(sslSelectedTermIdx, activeBrand.terms.length - 1) : 0;
+        const activeTerm = activeBrand ? activeBrand.terms[safeTermIdx] : null;
+        const activeQuery = activeBrand
+          ? `shortName=${activeBrand.shortName}&${activeBrand.termType}=${activeTerm}&${activeBrand.domainParam}`
+          : "";
+        const applyUrl = activeBrand ? `https://portal.qiniu.com/certificate/apply?${activeQuery}` : "";
+
+        const rows = [
+          { key: "dv", title: "DV 域名验证", sub: "仅验域名所有权" },
+          { key: "ov", title: "OV 组织验证", sub: "验域名 + 企业身份" },
+          { key: "ev", title: "EV 扩展验证", sub: "最高级别 CA 人工审查" }
+        ];
+        const cols = [
+          { key: "single", title: "单域名（1 个）" },
+          { key: "multi", title: "多域名（2–100）" },
+          { key: "wildcard", title: "通配符（*.domain）" }
+        ];
+
+        const existingCallout = currentAccount === "existing"
+          ? `<div class="qn-callout"><strong>已有证书用户：</strong>如需查看到期时间、续费已有订单、下载证书或一键部署替换至 CDN，请直接点击 <a class="qn-inline-link" href="https://portal.qiniu.com/certificate" target="_blank" rel="noopener">前往证书管理控制台</a>；如需新购证书可在下方选型器直达申购。</div>`
+          : "";
+
+        return `
+          <section class="qn-hero">
+            <div class="qn-wrap qn-hero-grid">
+              <div>
+                <div class="qn-eyebrow">云基础服务 · HTTPS 传输加密与身份托管</div>
+                <h1>SSL 证书服务</h1>
+                <p class="qn-hero-sub">一站式证书申购、自有证书统一托管与七牛 CDN / 对象存储一键部署 HTTPS</p>
+                <p class="qn-hero-desc">DV、OV、EV 证书均采用同等标准 TLS 传输加密，核心差异在于 CA 机构对申请主体身份的核验深度；防范传输链路明文窃听与篡改（大流量清洗请看 DDoS 高防，Web 请求防护请看 WAF）。</p>
+                <div class="qn-hero-ctas">
+                  <a class="qn-btn-primary" href="https://portal.qiniu.com/certificate" target="_blank" rel="noopener">前往控制台</a>
+                  <a class="qn-btn-secondary" href="https://www.qiniu.com/prices/ssl" target="_blank" rel="noopener">查看价格</a>
+                </div>
+                <div class="qn-hero-note">
+                  <strong>托管与退款提示：</strong>支持控制台直接申购与第三方自有证书统一上传托管；按官方政策，证书在完成付款 7 天后或完成颁发后不支持退款，2 年续期证书支持 CDN 自动部署（其他产品收到邮件后手动部署）。
+                </div>
+              </div>
+              <aside class="qn-hero-panel" aria-label="SSL 托管核心优势">
+                <h2 class="qn-hero-panel-title">全生命周期证书托管</h2>
+                <ul class="qn-hero-kv">
+                  <li><strong>申购与自有证书统一管理</strong>覆盖 TrustAsia / GeoTrust / DigiCert 共 24 个在售规格，同时支持免费上传第三方自有证书统一管理。</li>
+                  <li><strong>一键部署与续期更换</strong>已签发或托管证书可直接一键部署、替换至七牛云 CDN 与对象存储自定义域名。</li>
+                </ul>
+              </aside>
+            </div>
+          </section>
+
+          ${renderSwitcher("安全三层防护分流（明确网络层高防、应用层 WAF 与 HTTPS 证书边界）", SECURITY_SWITCHER, "ssl")}
+
+          <section id="selector" class="qn-section surface hash-anchor-target">
+            <div class="qn-wrap">
+              ${existingCallout}
+              <div class="qn-section-head">
+                <h2>验证类型 × 域名范围 9 格选型器（全量 24 个在售 SKU 精准直达）</h2>
+                <p>按验证类型（DV / OV / EV）、域名范围、CA 品牌及可选年限生成准确控制台申购参数；实时价格请见 <a class="qn-inline-link" href="https://www.qiniu.com/prices/ssl" target="_blank" rel="noopener">SSL 证书价格页</a> 或控制台结算页。</p>
+              </div>
+              <div class="ssl-matrix-grid">
+                <div class="table-scroll">
+                  <table class="ssl-grid-table" aria-label="SSL 验证类型与域名范围 9 格选型表">
+                    <thead>
+                      <tr>
+                        <th>验证类型 \\ 域名范围</th>
+                        ${cols.map((c) => `<th>${c.title}</th>`).join("")}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${rows.map((r) => `
+                        <tr>
+                          <th><strong>${r.title}</strong><br /><span style="font-size:12px;font-weight:400;color:var(--qn-secondary);">${r.sub}</span></th>
+                          ${cols.map((c) => {
+                            const key = r.key + "-" + c.key;
+                            const item = SSL_MATRIX[key];
+                            const selected = sslSelectedCell === key;
+                            return `
+                              <td>
+                                <button type="button" class="ssl-cell-btn ${item.sellable ? "" : "unsellable"}" data-ssl-cell="${key}" aria-pressed="${selected}">
+                                  <span style="font-weight:700;font-size:13.5px;">${item.sellable ? "可申购" : "不可售"}</span>
+                                  <span class="qn-tag ${item.sellable ? "ok" : "warn"}">${item.sellable ? (item.brands.length + " 规格可选") : (key === "dv-multi" ? "控制台未开放" : "行业规范不支持")}</span>
+                                </button>
+                              </td>
+                            `;
+                          }).join("")}
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="ssl-detail-card" aria-live="polite">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <h3 style="margin:0;font-size:20px;">${cell.level} · ${cell.scope}</h3>
+                    <span class="qn-tag ${cell.sellable ? "ok" : "err"}">${cell.sellable ? "在售可申购" : "不可申购"}</span>
+                  </div>
+                  ${cell.sellable ? `
+                    <p style="margin:0 0 8px;font-size:14.5px;color:var(--qn-secondary);">${cell.summary}</p>
+                    <p style="margin:0 0 10px;font-size:13.5px;"><strong>预计签发周期：</strong>${cell.issueTime}</p>
+                    <div style="font-size:13px;font-weight:600;color:var(--qn-text);">1. 选择 CA 品牌与版本：</div>
+                    <div class="ssl-brand-row" role="group" aria-label="选择 CA 品牌与版本">
+                      ${cell.brands.map((b, idx) => `
+                        <button type="button" class="ssl-brand-btn" data-ssl-brand="${idx}" aria-pressed="${idx === safeBrandIdx}">${b.label}</button>
+                      `).join("")}
+                    </div>
+                    <div style="font-size:13px;font-weight:600;color:var(--qn-text);">2. 选择有效期：</div>
+                    <div class="ssl-brand-row" role="group" aria-label="选择证书有效期">
+                      ${activeBrand.terms.map((t, idx) => `
+                        <button type="button" class="ssl-brand-btn" data-ssl-term="${idx}" aria-pressed="${idx === safeTermIdx}">${activeBrand.termType === "days" ? (t + " 天") : (t === 2 ? "2 年续期套餐" : (t + " 年"))}</button>
+                      `).join("")}
+                    </div>
+                    <p style="margin:4px 0 8px;font-size:13px;color:var(--qn-secondary);">${activeBrand.note}</p>
+                    <pre class="qn-code-block">${applyUrl}</pre>
+                    <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                      <a class="qn-btn-sm qn-btn-sm-primary" href="${applyUrl}" target="_blank" rel="noopener">前往控制台申购该规格</a>
+                      <a class="qn-btn-sm qn-btn-sm-secondary" href="https://www.qiniu.com/prices/ssl" target="_blank" rel="noopener">核对价格总览</a>
+                    </div>
+                    ${currentAccount === "anonymous" ? `
+                      <p style="margin:10px 0 0;font-size:12.5px;color:var(--qn-deep);">匿名访客流转：点击后跳转七牛 SSO 登录/注册，登录完成后由 redirect_url 完整保留 <span class="qn-mono">${activeQuery}</span> 参数回跳申购页（上线前联调验收）。</p>
+                    ` : ""}
+                  ` : `
+                    <div class="qn-callout warn" style="margin:12px 0;">
+                      <strong>不可申购原因：</strong>${cell.reason}
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                      <span class="qn-btn-disabled" aria-disabled="true">当前组合不可下单</span>
+                      ${cell.recommends.map((rec) => `
+                        <button type="button" class="qn-btn-sm qn-btn-sm-primary" data-ssl-jump="${rec.key}">${rec.label}</button>
+                      `).join("")}
+                    </div>
+                  `}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="qn-section tint">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>按业务场景选型</h2>
+                <p>结合站点主体合规要求与子域名规模选择对应验证类型与域名保护范围。</p>
+              </div>
+              <div class="qn-grid-3">
+                <div class="qn-card">
+                  <h3>个人站点与测试环境 → DV</h3>
+                  <p>快速启用 HTTPS 传输加密，支持 90 天限免测试版或 1 年商用 DV，DNS 验证数分钟签发。</p>
+                </div>
+                <div class="qn-card">
+                  <h3>企业官网与办公 OA / CRM → OV</h3>
+                  <p>核验企业组织身份与保护 HTTPS 传输加密，证书详情可查组织名称；多子域体系可选用 OV 通配符。</p>
+                </div>
+                <div class="qn-card">
+                  <h3>金融支付与政务核心平台 → EV</h3>
+                  <p>通过最高级别扩展验证审核建立合规可信身份（多域名核心站点推荐 EV 多域名；通配符请选 OV 通配符）。</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="qn-section surface">
+            <div class="qn-wrap">
+              <div class="qn-section-head">
+                <h2>申购、DNS 验证与续期文档</h2>
+                <p>覆盖证书申购全流程、免费/商用 DV 域名验证指南、2 年续期托管说明与官方价格总览（常规单年证书续费请在控制台证书管理页操作）。</p>
+              </div>
+              ${renderAuthLogoNotice("SSL 证书（现网含 8 家客户标识）", 8)}
+              <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/ssl/quick-start/13471-ssl-certificate-buying-process" target="_blank" rel="noopener">证书申购流程</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/ssl/operation-guide/1-ssl-certificate-of-free-dns-validation-guide" target="_blank" rel="noopener">证书验证指南（含免费 DV）</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/ssl/3-year-renewal-certificate" target="_blank" rel="noopener">2 年续期证书说明</a>
+                <a class="qn-btn-sm qn-btn-sm-secondary" href="https://developer.qiniu.com/products/ssl/section-i4zv20/0-ssl-price-overview" target="_blank" rel="noopener">SSL 价格总览文档</a>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      const PAGE_RENDERERS = {
+        "dora": renderDora,
+        "miku-live": renderMikuLive,
+        "qvs": renderQvs,
+        "ent-live": renderEntLive,
+        "miku-rta": renderMikuRta,
+        "ddos": renderDdos,
+        "waf": renderWaf,
+        "ssl": renderSsl
+      };
+
+      /* ========================================================================
+         7. 路由、未知 Hash 兜底、浏览器前进/后退焦点恢复与事件绑定
+         ======================================================================== */
+      const DORA_TABS = ["av-transcode", "realtime-transcode", "image-process", "file-process"];
+
+      function parseRoute() {
+        captureExternalUtm();
+        const url = new URL(window.location.href);
+        const rawPage = url.searchParams.get("page") || "dora";
+        currentPage = PAGE_RENDERERS[rawPage] ? rawPage : "dora";
+        const hash = (window.location.hash || "").replace(/^#/, "");
+        if (currentPage === "dora") {
+          if (DORA_TABS.includes(hash)) {
+            doraActiveTab = hash;
+          } else {
+            /* 严格对齐 Proposal 约定：#functions、空 hash 及任意未知 #hash 均稳定兜底首签 av-transcode */
+            doraActiveTab = "av-transcode";
+          }
+        }
+        return hash;
+      }
+
+      function scrollToHashIfPresent(hash) {
+        if (!hash) return;
+        let target = document.getElementById(hash);
+        if (currentPage === "dora" && (DORA_TABS.includes(hash) || hash === "functions" || !target)) {
+          target = document.getElementById("functions");
+        }
+        if (target) {
+          target.scrollIntoView({ behavior: "auto", block: "start" });
+        }
+      }
+
+      function renderAll(shouldScrollHash, restoreDoraTabFocus) {
+        const hash = parseRoute();
+        document.title = PAGE_TITLES[currentPage];
+
+        document.querySelectorAll(".proto-page-link").forEach((el) => {
+          if (el.dataset.page === currentPage) el.setAttribute("aria-current", "page");
+          else el.removeAttribute("aria-current");
+        });
+
+        renderStateBanner();
+        document.getElementById("page-root").innerHTML = PAGE_RENDERERS[currentPage]();
+        bindDynamicEvents();
+
+        const focusDoraTab = () => {
+          if (restoreDoraTabFocus && currentPage === "dora") {
+            const tabEl = document.getElementById("tab-" + doraActiveTab);
+            if (tabEl) tabEl.focus({ preventScroll: true });
+          }
+        };
+
+        focusDoraTab();
+        if (shouldScrollHash && hash) {
+          requestAnimationFrame(() => {
+            scrollToHashIfPresent(hash);
+            focusDoraTab();
+          });
+        }
+      }
+
+      function bindDynamicEvents() {
+        const tabs = Array.from(document.querySelectorAll("[data-dora-tab]"));
+        tabs.forEach((tab, idx) => {
+          tab.addEventListener("click", () => {
+            const nextTab = tab.dataset.doraTab;
+            doraActiveTab = nextTab;
+            const nextUrl = new URL(window.location.href);
+            nextUrl.hash = "#" + nextTab;
+            history.pushState({ page: "dora", tab: nextTab }, "", nextUrl.toString());
+            renderAll(false, true);
+          });
+          tab.addEventListener("keydown", (e) => {
+            let nextIdx = -1;
+            if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") nextIdx = 0;
+            else if (e.key === "End") nextIdx = tabs.length - 1;
+            if (nextIdx >= 0) {
+              e.preventDefault();
+              tabs[nextIdx].click();
+            }
+          });
+        });
+
+        document.querySelectorAll("[data-img-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            doraImgMode = btn.dataset.imgMode;
+            renderAll(false, false);
+            const focused = document.querySelector(`[data-img-mode="${doraImgMode}"]`);
+            if (focused) focused.focus();
+          });
+        });
+
+        document.querySelectorAll("[data-media-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            mediaPreviewMode = btn.dataset.mediaMode;
+            if (isDegraded && mediaPreviewMode !== "error") {
+              isDegraded = false;
+              document.getElementById("degraded-toggle").checked = false;
+            }
+            renderAll(false, false);
+            const focused = document.querySelector(`[data-media-mode="${mediaPreviewMode}"]`);
+            if (focused) focused.focus();
+          });
+        });
+
+        document.querySelectorAll("[data-ssl-cell]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            sslSelectedCell = btn.dataset.sslCell;
+            sslSelectedBrandIdx = 0;
+            sslSelectedTermIdx = 0;
+            renderAll(false, false);
+            const focused = document.querySelector(`[data-ssl-cell="${sslSelectedCell}"]`);
+            if (focused) focused.focus();
+          });
+        });
+
+        document.querySelectorAll("[data-ssl-brand]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            sslSelectedBrandIdx = Number(btn.dataset.sslBrand);
+            sslSelectedTermIdx = 0;
+            renderAll(false, false);
+            const focused = document.querySelector(`[data-ssl-brand="${sslSelectedBrandIdx}"]`);
+            if (focused) focused.focus();
+          });
+        });
+
+        document.querySelectorAll("[data-ssl-term]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            sslSelectedTermIdx = Number(btn.dataset.sslTerm);
+            renderAll(false, false);
+            const focused = document.querySelector(`[data-ssl-term="${sslSelectedTermIdx}"]`);
+            if (focused) focused.focus();
+          });
+        });
+
+        document.querySelectorAll("[data-ssl-jump]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            sslSelectedCell = btn.dataset.sslJump;
+            sslSelectedBrandIdx = 0;
+            sslSelectedTermIdx = 0;
+            renderAll(false, false);
+            const focused = document.querySelector(`[data-ssl-cell="${sslSelectedCell}"]`);
+            if (focused) focused.focus();
+          });
+        });
+      }
+
+      const qaToggleBtn = document.getElementById("proto-qa-toggle");
+      const qaDrawerEl = document.getElementById("proto-qa-drawer");
+      qaToggleBtn.addEventListener("click", () => {
+        qaDrawerOpen = !qaDrawerOpen;
+        qaDrawerEl.hidden = !qaDrawerOpen;
+        qaToggleBtn.setAttribute("aria-expanded", String(qaDrawerOpen));
+        qaToggleBtn.textContent = qaDrawerOpen ? "收起模拟 ▴" : "状态模拟 ▾";
+        renderAll(false, false);
+      });
+
+      document.getElementById("account-state-select").addEventListener("change", (e) => {
+        currentAccount = e.target.value;
+        renderAll(false, false);
+      });
+
+      document.getElementById("degraded-toggle").addEventListener("change", (e) => {
+        isDegraded = e.target.checked;
+        renderAll(false, false);
+      });
+
+      document.getElementById("entry-sim-select").addEventListener("change", (e) => {
+        const dest = e.target.value;
+        if (!dest) return;
+        e.target.value = "";
+        history.pushState({}, "", dest);
+        renderAll(true, Boolean(window.location.hash));
+      });
+
+      window.addEventListener("hashchange", () => renderAll(true, true));
+      window.addEventListener("popstate", () => renderAll(true, true));
+
+      /* 带 hash 深链首载或刷新时同步恢复当前页签焦点；无 hash 裸载保持文档顶部自然焦点 */
+      renderAll(true, Boolean(window.location.hash));
+      window.addEventListener("load", () => {
+        if (currentPage === "dora" && window.location.hash) {
+          const tabEl = document.getElementById("tab-" + doraActiveTab);
+          if (tabEl) tabEl.focus({ preventScroll: true });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
