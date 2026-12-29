@@ -1,7 +1,7 @@
 /* ==========================================================================
    七牛云 Agentic Cloud Live Demo · 交互外壳与状态调度引擎 (app.js)
-   职责：统一路由与 6 视图委托 (window.QN_VIEWS) · 44px 吸顶二级条 · 332px 停靠式 AI 栏
-         #3609 免发版 KV 预览与单会话频控 · Stripe 级两级留资与邮箱过滤弹窗 · 划词 4-80 字
+   职责：Mengjia V4 6 视图渲染调度 · 引导四步卡 · 架构探索器 · 人工审批门禁
+         单栏右侧助手 · #3609 免发版 KV 频控 · 两级留资与邮箱过滤 · 划词 4-80 字
    ========================================================================== */
 (function () {
   const D = window.QINIU_DEMO_DATA;
@@ -23,32 +23,14 @@
     };
   }
 
-  function escapeHtml(str) {
-    return getUI().escapeHtml(str);
-  }
-
-  function highlightCode(rawCode, lang) {
-    return getUI().highlightCode(rawCode, lang);
-  }
-
-  function getViews() {
-    return window.QN_VIEWS || {};
-  }
-
-  function fallbackMaasCode(modelId, lang) {
-    if (lang === "node") {
-      return `import OpenAI from "openai";\n\nconst client = new OpenAI({\n  baseURL: "https://api.qnaigc.com/v1",\n  apiKey: process.env.QINIU_API_KEY\n});\n\nconst res = await client.chat.completions.create({\n  model: "${modelId}",\n  messages: [{ role: "user", content: "总结过去 10 分钟 502 日志根因" }]\n});\nconsole.log(res.choices[0].message.content);`;
-    }
-    if (lang === "curl") {
-      return `curl https://api.qnaigc.com/v1/chat/completions \\\n  -H "Authorization: Bearer $QINIU_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{\n    "model": "${modelId}",\n    "messages": [{"role": "user", "content": "总结过去 10 分钟 502 日志根因"}]\n  }'`;
-    }
-    return `from openai import OpenAI\n\nclient = OpenAI(\n    base_url="https://api.qnaigc.com/v1",\n    api_key="sk-qn-你的API-Key"\n)\n\nresp = client.chat.completions.create(\n    model="${modelId}",\n    messages=[{"role": "user", "content": "总结过去 10 分钟 502 日志根因"}]\n)\nprint(resp.choices[0].message.content)`;
-  }
+  function escapeHtml(str) { return getUI().escapeHtml(str); }
+  function highlightCode(rawCode) { return getUI().highlightCode(rawCode); }
+  function getViews() { return window.QN_VIEWS || {}; }
 
   function getMaasCode(modelId, lang) {
     const V = getViews();
     if (typeof V.getMaasCode === "function") return V.getMaasCode(modelId, lang);
-    return fallbackMaasCode(modelId, lang);
+    return "";
   }
 
   function cloneOpsKv() {
@@ -60,14 +42,17 @@
     view: "page", // "page" | "compare"
     embed: false,
     agentOpen: false,
-    agentMode: "official_free", // "official_free" | "user_sandbox"
+    agentMode: "official_free",
     maRuntime: "native",
     maFeatureIdx: 0,
+    archIdx: 0,
+    sbFeatIdx: 0,
+    caseTab: 0,
+    caseDecision: "",
     skillsDrawerOpen: false,
     skillsMode: "agents",
     maasCardMode: "price",
     maasFilter: "all",
-    tpBenefitIdx: 0,
     opsDebugOpen: false,
     opsKv: cloneOpsKv(),
     visitor: {
@@ -85,32 +70,27 @@
     },
     proactiveBubble: null,
 
-    // 各承接页工作台局部状态（契约锁定字段名）
     agenticScenario: "competitorXfetch",
-    agenticMode: "pipeline", // "pipeline" | "cli"
-    agenticStep: 4,
+    agenticStep: 1,
     agenticTimer: null,
 
     sandboxScenario: "codeInterpreter",
-    sandboxMode: "console", // "console" | "sdk"
     sandboxSdk: "qshell",
-    sandboxStep: 4,
+    sandboxStep: 1,
     sandboxTimer: null,
 
     agentTemplate: "codeReview",
-    agentViewMode: "sandbox", // "sandbox" | "cli"
-    agentStep: 4,
+    agentStep: 1,
     agentTimer: null,
 
     maasModel: "deepseek",
-    maasMode: "playground", // "playground" | "code"
     maasLang: "python",
     maasTimer: null,
 
     codingTool: "roocline",
-    codingTask: "fast", // "fast" | "arch"
-    pricingGroup: "personal", // "personal" | "enterprise"
-    pricingCycle: "month", // "month" | "quarter" | "year"
+    codingTask: "fast",
+    pricingGroup: "personal",
+    pricingCycle: "month",
 
     messages: [
       {
@@ -185,22 +165,15 @@
       if (!btn) return;
       const prev = btn.textContent;
       btn.textContent = ok ? "已复制" : "已选中";
-      setTimeout(function () {
-        btn.textContent = prev;
-      }, 1600);
+      setTimeout(function () { btn.textContent = prev; }, 1600);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        finish(true);
-      }).catch(function () {
-        finish(false);
-      });
+      navigator.clipboard.writeText(text).then(function () { finish(true); }).catch(function () { finish(false); });
     } else {
       finish(false);
     }
   }
 
-  /* 零外链高清晰矢量企微顾问二维码 SVG */
   function renderWecomQrSvg(cls) {
     return `<svg class="${cls}" viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="七牛企微专属顾问二维码">
       <rect width="84" height="84" rx="6" fill="#ffffff"/>
@@ -229,7 +202,7 @@
   }
 
   /* ==========================================================================
-     Stripe 级两级权益领取与 lead.org_filter 企业核验弹窗
+     两级权益领取与 lead.org_filter 企业核验弹窗
      ========================================================================== */
   function openActionModal(kind, extraLabel) {
     const backdrop = document.getElementById("action-modal-backdrop");
@@ -256,37 +229,37 @@
       sceneLabel = sc.tab;
       targetUrl = "https://portal.qiniu.com/agentapi?tab=quickstart&stack=" + encodeURIComponent(sc.id);
       titleEl.textContent = "两级免费权益领取与直达体验";
-      descEl.textContent = "已锁定业务样板「" + sc.tab + "」。一级手机号领首单基础包，补企业邮箱或公司官网域名解锁二级全额企业包。";
-      submitLabel = "领对应档位并带样板直达控制台";
+      descEl.textContent = "已锁定样板「" + sc.tab + "」。手机号领首单包，企业域解锁全额企业包。";
+      submitLabel = "领对应档位并进入控制台";
     } else if (kind === "sandbox") {
       const sc = D.SANDBOX_SCENARIOS[state.sandboxScenario];
       sceneLabel = sc.tab;
       targetUrl = "https://portal.qiniu.com/las?tab=sandbox&template=" + encodeURIComponent(sc.id);
-      titleEl.textContent = "两级沙箱体验领取与直达建 Key";
-      descEl.textContent = "已锁定演示模板「" + sc.tab + "」。登录后经 SSO redirect_url 直接落入沙箱 Key 页面。";
-      submitLabel = "领对应档位并前往获取沙箱 Key";
+      titleEl.textContent = "领取沙箱体验额度与 API Key";
+      descEl.textContent = "已锁定模板「" + sc.tab + "」，登录后直达沙箱建 Key 页。";
+      submitLabel = "领对应档位并获取沙箱 Key";
     } else if (kind === "agent") {
       const tpl = D.AGENT_TEMPLATES[state.agentTemplate];
       sceneLabel = tpl.tab;
       targetUrl = "https://portal.qiniu.com/agentapi?tab=quickstart&template=" + encodeURIComponent(tpl.id);
-      titleEl.textContent = "带模板直达 Managed Agents 快速开始";
-      descEl.textContent = "已锁定模板「" + tpl.tab + "」。一级基础包覆盖首次跑通，补真实企业信息解锁完整 10 小时免费时长。";
-      submitLabel = "领对应档位并进入「" + tpl.tab + "」";
+      titleEl.textContent = "带模板直达 Managed Agents";
+      descEl.textContent = "已锁定模板「" + tpl.tab + "」，补企业信息解锁 10 小时全额免费时长。";
+      submitLabel = "领对应档位并进入模板";
     } else if (kind === "maas") {
       const m = D.MAAS_MODELS[state.maasModel];
       sceneLabel = "企业级 MaaS · " + m.id;
       targetUrl = "https://portal.qiniu.com/ai-inference/api-key?model=" + encodeURIComponent(m.id) + "&from=ai_quickstart";
-      titleEl.textContent = "带所选模型直达创建免费 API Key";
-      descEl.textContent = "先试通 " + m.id + "，再一步领 Key，彻底替代未登录冷登录墙与先买套餐倒挂。";
-      submitLabel = "领对应档位并携带 " + m.id + " 建 Key";
+      titleEl.textContent = "携带模型创建免费 API Key";
+      descEl.textContent = "已锁定 " + m.id + "，注册领 300 万、企业核验领 1,200 万免费包。";
+      submitLabel = "领对应档位并创建 Key";
     } else {
       const cycleMap = { month: "包月", quarter: "包季", year: "包年" };
       const planName = extraLabel || "个人入门（首月 ¥79）";
-      sceneLabel = "AI 编程 · " + planName + "（" + cycleMap[state.pricingCycle] + "）";
+      sceneLabel = "Token Plan · " + planName + "（" + cycleMap[state.pricingCycle] + "）";
       targetUrl = "https://www.qiniu.com/ai/tokenplan?group=" + state.pricingGroup + "&plan=" + encodeURIComponent(planName) + "&cycle=" + state.pricingCycle;
-      titleEl.textContent = "确认 AI 编程选档与企业升档";
-      descEl.textContent = "已选「" + planName + "（" + cycleMap[state.pricingCycle] + "）」，18:00–08:00 闲时 ×0.3 倍率且订阅 Key 与按量余额严格隔离。";
-      submitLabel = "确认选档并经 SSO 保留当前配置";
+      titleEl.textContent = "确认 Token Plan 选档";
+      descEl.textContent = "已选「" + planName + "（" + cycleMap[state.pricingCycle] + "）」，专用 Key 独立核算。";
+      submitLabel = "确认选档并前往开通";
     }
     state.visitor.lastScenario = sceneLabel;
 
@@ -295,17 +268,17 @@
         <div class="tier-card is-t1">
           <div class="tier-head">一级 · 个人首单基础包</div>
           <div class="tier-desc">${escapeHtml(tierCfg.tier1Label)}</div>
-          <div class="tier-meta">手机号快捷登录即领，覆盖首次跑通，降低冷注册流失</div>
+          <div class="tier-meta">手机号快捷登录即领，覆盖首次跑通</div>
         </div>
         <div class="tier-card is-t2">
           <div class="tier-head is-ent">二级 · 企业全额体验包</div>
           <div class="tier-desc">${escapeHtml(tierCfg.tier2Label)}</div>
-          <div class="tier-meta">填企业邮箱或公司名+域名解锁，同步首访场景供 FDE 外呼</div>
+          <div class="tier-meta">填企业邮箱或官网域名解锁并同步 FDE</div>
         </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="m-enterprise">填写企业邮箱或公司官网域名（自动核验真实企业主体）</label>
+        <label class="field-label" for="m-enterprise">填写企业邮箱或公司官网域名（自动核验企业主体）</label>
         <input id="m-enterprise" class="field-input" type="text" value="${escapeHtml(state.visitor.enterpriseName)}" placeholder="例如 ops@company.cn 或 星云科技 / nebula.cn" />
         <div class="quick-fill-row">
           <button type="button" class="quick-fill-chip is-warn" id="m-fill-public">试填 test@qq.com（看拦截）</button>
@@ -314,7 +287,7 @@
       </div>
 
       <div class="sso-chip">
-        <div><strong>登录后直达控制台目标态</strong></div>
+        <div><strong>登录后直达目标态</strong></div>
         <code class="sso-chip-url">${escapeHtml(targetUrl)}</code>
       </div>
 
@@ -322,12 +295,12 @@
         ${renderWecomQrSvg("modal-wecom-qr")}
         <div class="modal-wecom-meta">
           <strong>${escapeHtml(advisorTitle)}</strong>
-          <div>微信直扫同步本次样板，PC 扫码登录可在手机端顺手加微。</div>
-          <button type="button" class="qc-btn-ghost qc-btn-sm" style="margin-top:8px;height:30px;padding:0 12px;font-size:12.5px;" id="m-wecom-confirm-btn">${state.visitor.stages.wecom ? "已完成首窗企微建联" : "模拟扫码加微"}</button>
+          <div>微信直扫同步当前样板，预约架构师协助接入。</div>
+          <button type="button" class="ma-btn alt sm" style="margin-top:8px;height:32px;font-size:12.5px;" id="m-wecom-confirm-btn">${state.visitor.stages.wecom ? "已完成首窗企微建联" : "模拟扫码加微"}</button>
         </div>
       </div>
 
-      <button type="button" class="qc-btn-primary" style="width:100%;" id="m-submit-btn">${escapeHtml(submitLabel)}</button>
+      <button type="button" class="ma-btn" style="width:100%;" id="m-submit-btn">${escapeHtml(submitLabel)}</button>
     `;
 
     const entInput = document.getElementById("m-enterprise");
@@ -354,8 +327,7 @@
       this.textContent = "已完成首窗企微建联";
       resEl.hidden = false;
       resEl.className = "modal-result is-ok";
-      resEl.innerHTML = "<strong>首窗企微建联已记录</strong>：已匹配「" + escapeHtml(advisorTitle) + "」，当前首访完成 " + countStagesDone() + "/" + D.VISITOR_STAGES.length + " 阶段。";
-      if (resEl.scrollIntoView) resEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      resEl.innerHTML = "<strong>首窗企微建联已记录</strong>：已匹配「" + escapeHtml(advisorTitle) + "」，当前完成 " + countStagesDone() + "/" + D.VISITOR_STAGES.length + " 阶段。";
     };
 
     submitBtn.onclick = function () {
@@ -371,17 +343,14 @@
         resEl.className = "modal-result is-ok";
         resEl.innerHTML = "<strong>二级企业全额包已解锁 · FDE CRM 外呼前情报已同步（本地演示未外发）</strong><br>"
           + "· 核验企业：<code>" + escapeHtml(check.normalized) + "</code>（核验域：<code>" + escapeHtml(check.domain) + "</code>）<br>"
-          + "· 首访试跑场景：<code>" + escapeHtml(sceneLabel) + "</code>（FDE 队列：" + escapeHtml(state.opsKv["lead.org_filter"].fdeRouteTag) + "）<br>"
-          + "· 开通权益：" + escapeHtml(tierCfg.tier2Label) + "<br>"
-          + "· SSO 落点：<code>" + escapeHtml(targetUrl) + "</code>";
+          + "· 首访场景：<code>" + escapeHtml(sceneLabel) + "</code>（队列：" + escapeHtml(state.opsKv["lead.org_filter"].fdeRouteTag) + "）<br>"
+          + "· 开通权益：" + escapeHtml(tierCfg.tier2Label);
       } else {
         resEl.className = check.reason === "empty" ? "modal-result" : "modal-result is-warn";
         resEl.innerHTML = "<strong>已发放一级首单基础包（未计入有效企业线索）</strong><br>"
-          + escapeHtml(check.message) + "<br>"
-          + "· SSO 落点：<code>" + escapeHtml(targetUrl) + "</code>";
+          + escapeHtml(check.message);
       }
       renderOpsPreview();
-      if (resEl.scrollIntoView) resEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
 
     backdrop.hidden = false;
@@ -394,7 +363,7 @@
   }
 
   /* ==========================================================================
-     右侧停靠式统一 AI 侧边栏（Mintlify / Stripe Docs 风格 + 底部 #3609 KV 抽屉）
+     右侧停靠式单栏统一智能助手 + #3609 KV 抽屉
      ========================================================================== */
   function renderAgentSidebar() {
     document.body.classList.toggle("agent-open", state.agentOpen);
@@ -436,7 +405,7 @@
         extraCard = `
           <div class="agent-inline-card">
             <div class="agent-inline-card-title">额度与 Key 归属确认（${hasKey ? "已就绪：您的体验包 / API Key" : "切换前确认：消耗您的个人额度"}）</div>
-            <pre class="code-sheet" style="padding:8px 10px;margin-bottom:8px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;">${highlightCode(msg.commandPreview || "", "bash")}</pre>
+            <pre class="code-sheet" style="padding:8px 10px;margin-bottom:8px;white-space:pre-wrap;overflow-wrap:anywhere;">${highlightCode(msg.commandPreview || "")}</pre>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="agent-inline-btn" data-agent-run-sandbox="${idx}">${hasKey ? "立即用我的额度实跑演示" : "领取首单包并授权执行"}</button>
               <button type="button" class="agent-inline-btn is-secondary" data-agent-back-free="1">切回官方免费咨询</button>
@@ -449,8 +418,8 @@
           <div class="agent-inline-card">
             <div class="agent-inline-card-title">${done ? "已解锁二级全额企业包（FDE 情报已同步）" : "二级企业升档（经 lead.org_filter 过滤公共邮箱）"}</div>
             <div>${done
-              ? "已核验企业「" + escapeHtml(state.visitor.enterpriseName) + "」并同步当前试跑场景「" + escapeHtml(state.visitor.lastScenario) + "」至 CRM，供线上 FDE 外呼前备查。"
-              : "填写企业邮箱或「公司名称 + 官网域名」，当场解锁「" + escapeHtml(tier2Label) + "」并同步 FDE 顾问。"}</div>
+              ? "已核验企业「" + escapeHtml(state.visitor.enterpriseName) + "」并同步当前场景至 CRM。"
+              : "填写企业邮箱或官网域名，当场解锁「" + escapeHtml(tier2Label) + "」。"}</div>
             ${done ? "" : `
               <div class="agent-inline-form">
                 <input type="text" class="agent-inline-input" id="ent-inline-input-${idx}" placeholder="如 ops@company.cn 或 星云科技 / nebula.cn" />
@@ -468,11 +437,11 @@
           || "企微 FDE 专属顾问";
         extraCard = `
           <div class="agent-inline-card">
-            <div class="agent-inline-card-title">${added ? "已完成首窗企微建联" : escapeHtml(advisorTitle) + "（高意向节点平铺）"}</div>
+            <div class="agent-inline-card-title">${added ? "已完成首窗企微建联" : escapeHtml(advisorTitle)}</div>
             <div class="agent-qr-row">
               ${renderWecomQrSvg("agent-qr-svg")}
               <div style="flex:1;min-width:0;">
-                <div style="margin-bottom:6px;color:var(--ink-muted);">扫码直连顾问并同步本次算账/试跑记录；PC 扫码用户请在手机端一气呵成加微。</div>
+                <div style="margin-bottom:6px;color:var(--qn-secondary);">扫码直连顾问并同步本次算账/试跑记录。</div>
                 <button type="button" class="agent-inline-btn ${added ? "is-secondary" : ""}" data-wecom-inline="1">${added ? "已完成首窗加微" : "模拟扫码完成加微"}</button>
               </div>
             </div>
@@ -507,15 +476,13 @@
     if (grid) {
       grid.innerHTML = D.VISITOR_STAGES.map(function (s) {
         const on = Boolean(state.visitor.stages[s.key]);
-        return `<button type="button" class="ops-bit-item ${on ? "is-on" : ""}" data-toggle-stage="${s.key}" title="点击切换该转化阶段">
+        return `<button type="button" class="ops-bit-item ${on ? "is-on" : ""}" data-toggle-stage="${s.key}">
           <span>${escapeHtml(s.label)}</span>
-          <span class="ops-bit-val">${on ? "已达成" : "未触发"}</span>
+          <span>${on ? "已达成" : "未触发"}</span>
         </button>`;
       }).join("");
       grid.querySelectorAll("[data-toggle-stage]").forEach(function (btn) {
-        btn.onclick = function () {
-          toggleStage(btn.getAttribute("data-toggle-stage"));
-        };
+        btn.onclick = function () { toggleStage(btn.getAttribute("data-toggle-stage")); };
       });
     }
 
@@ -530,8 +497,8 @@
       const filterCfg = state.opsKv["lead.org_filter"];
       const qrCfg = state.opsKv["lead.wecom_qr"];
       readonlyEl.innerHTML =
-        "<div><code>lead.org_filter</code>：拦截 " + filterCfg.blockedEmailDomains.slice(0, 4).join(" / ") + " 等公共邮箱与占位词 → " + escapeHtml(filterCfg.fdeRouteTag) + "</div>"
-        + "<div><code>lead.wecom_qr</code>：当前页绑定「" + escapeHtml((qrCfg.advisorByPage && qrCfg.advisorByPage[state.page]) || "默认顾问") + "」· 主动提示 ≤" + qrCfg.maxProactivePerSession + " 次</div>";
+        "<div><code>lead.org_filter</code>：拦截 " + filterCfg.blockedEmailDomains.slice(0, 4).join(" / ") + " → " + escapeHtml(filterCfg.fdeRouteTag) + "</div>"
+        + "<div><code>lead.wecom_qr</code>：当前页绑定「" + escapeHtml((qrCfg.advisorByPage && qrCfg.advisorByPage[state.page]) || "默认顾问") + "」· ≤" + qrCfg.maxProactivePerSession + " 次</div>";
     }
   }
 
@@ -574,37 +541,15 @@
     if (res.kind === "bubble") {
       state.proactiveBubble = { title: res.title, text: res.text };
       state.agentMode = "official_free";
-      state.messages.push({
-        role: "bot",
-        mode: "official_free",
-        routeLabel: "#3609 配置生效 · " + res.kvKey,
-        text: res.text
-      });
+      state.messages.push({ role: "bot", mode: "official_free", routeLabel: "#3609 配置生效 · " + res.kvKey, text: res.text });
     } else if (res.kind === "throttled") {
       state.agentMode = "official_free";
-      state.messages.push({
-        role: "bot",
-        mode: "official_free",
-        routeLabel: "频控保护生效 · " + res.kvKey,
-        text: res.text
-      });
+      state.messages.push({ role: "bot", mode: "official_free", routeLabel: "频控保护生效 · " + res.kvKey, text: res.text });
     } else if (res.kind === "card") {
       state.agentMode = "official_free";
-      state.messages.push({
-        role: "bot",
-        mode: "official_free",
-        routeLabel: "#3609 配置生效 · " + res.kvKey,
-        text: res.text,
-        cardType: res.cardType,
-        advisorTitle: res.advisorTitle || ""
-      });
+      state.messages.push({ role: "bot", mode: "official_free", routeLabel: "#3609 配置生效 · " + res.kvKey, text: res.text, cardType: res.cardType, advisorTitle: res.advisorTitle || "" });
     } else if (res.kind === "note") {
-      state.messages.push({
-        role: "bot",
-        mode: "official_free",
-        routeLabel: "首窗状态校验 · " + res.kvKey,
-        text: res.text
-      });
+      state.messages.push({ role: "bot", mode: "official_free", routeLabel: "首窗状态校验 · " + res.kvKey, text: res.text });
     }
     renderAgentSidebar();
   }
@@ -620,7 +565,7 @@
         state.messages.push({
           role: "bot",
           mode: "user_sandbox",
-          routeLabel: "沙箱实跑完成 · 消耗您的体验额度（本次约 ¥0.02）",
+          routeLabel: "沙箱实跑完成 · 消耗您的体验额度（约 ¥0.02）",
           text: "已使用您的体验额度在隔离沙箱完成执行并回传结果，空闲实例已自动回收。"
         });
         renderAgentSidebar();
@@ -634,7 +579,7 @@
           role: "bot",
           mode: "official_free",
           routeLabel: "已切回：七牛官方智能咨询 · 免费消耗官方额度",
-          text: "已退出个人沙箱实跑态，继续免费为你解答选型、月费与文档问题。"
+          text: "已退出个人沙箱实跑态，继续免费为您解答选型、月费与文档问题。"
         });
         renderAgentSidebar();
       };
@@ -644,10 +589,7 @@
       btn.onclick = function () {
         const idx = btn.getAttribute("data-inline-fill");
         const input = document.getElementById("ent-inline-input-" + idx);
-        if (input) {
-          input.value = btn.getAttribute("data-fill-val") || "";
-          input.focus();
-        }
+        if (input) { input.value = btn.getAttribute("data-fill-val") || ""; input.focus(); }
       };
     });
 
@@ -666,7 +608,7 @@
             role: "bot",
             mode: "official_free",
             routeLabel: "二级企业升档成功 · 已同步 CRM 供 FDE 外呼",
-            text: "已核验「" + check.normalized + "」（域：" + check.domain + "），当场解锁「" + state.opsKv["lead.trial_tiers"].tier2Label + "」，并将本次试跑场景「" + state.visitor.lastScenario + "」同步至线上 FDE 顾问。"
+            text: "已核验「" + check.normalized + "」（域：" + check.domain + "），解锁「" + state.opsKv["lead.trial_tiers"].tier2Label + "」。"
           });
         } else {
           state.messages.push({
@@ -695,7 +637,7 @@
   }
 
   /* ==========================================================================
-     全站真实划词解释浮条（选 4-80 字弹出「问七牛 Agent」）
+     划词 4-80 字提问浮条
      ========================================================================== */
   let pendingSelectionText = "";
 
@@ -736,17 +678,16 @@
     bar.hidden = false;
 
     const barW = Math.min(340, window.innerWidth - 24);
-    const top = Math.max(68, Math.min(rect.top - 48, window.innerHeight - 56));
+    const top = Math.max(76, Math.min(rect.top - 48, window.innerHeight - 56));
     const left = Math.min(Math.max(12, rect.left + rect.width / 2 - barW / 2), window.innerWidth - barW - 12);
     bar.style.top = top + "px";
     bar.style.left = left + "px";
   }
 
   /* ==========================================================================
-     6 视图交互事件绑定（配合 window.QN_VIEWS 渲染的 DOM 钩子）
+     视图事件绑定
      ========================================================================== */
   function bindPageEvents() {
-    // 站内卡片与架构入口切换页面
     document.querySelectorAll("#main-content [data-jump-page]").forEach(function (el) {
       el.onclick = function (e) {
         e.preventDefault();
@@ -758,12 +699,10 @@
       };
     });
 
-    // 通用扩展复制 / 弹窗 / 呼出牛小七钩子
     document.querySelectorAll("#main-content [data-copy-text]").forEach(function (btn) {
-      btn.onclick = function () {
-        copyText(btn.getAttribute("data-copy-text") || "", btn);
-      };
+      btn.onclick = function () { copyText(btn.getAttribute("data-copy-text") || "", btn); };
     });
+
     document.querySelectorAll("#main-content [data-open-agent]").forEach(function (btn) {
       btn.onclick = function () {
         state.agentOpen = true;
@@ -771,41 +710,64 @@
         syncUrl();
       };
     });
-    document.querySelectorAll("[data-ma-rt]").forEach(function (btn) {
+
+    // 统一四步演示卡点击切换
+    document.querySelectorAll("[data-step-set]").forEach(function (btn) {
       btn.onclick = function () {
-        state.maRuntime = btn.getAttribute("data-ma-rt");
+        clearSimTimers();
+        const parts = (btn.getAttribute("data-step-set") || "").split(":");
+        const group = parts[0];
+        const step = Math.max(1, Math.min(4, Number(parts[1] || 1)));
+        if (group === "agentic") state.agenticStep = step;
+        else if (group === "agent") state.agentStep = step;
+        else if (group === "sandbox") state.sandboxStep = step;
+        if (step === 4) markStage("tried");
         render();
       };
+    });
+
+    // 架构探索器 & 审批模拟器
+    document.querySelectorAll("[data-arch-idx]").forEach(function (btn) {
+      btn.onclick = function () { state.archIdx = Number(btn.getAttribute("data-arch-idx") || 0); render(); };
     });
     document.querySelectorAll("[data-ma-feat]").forEach(function (btn) {
+      btn.onclick = function () { state.maFeatureIdx = Number(btn.getAttribute("data-ma-feat") || 0); render(); };
+    });
+    document.querySelectorAll("[data-sb-feat]").forEach(function (btn) {
+      btn.onclick = function () { state.sbFeatIdx = Number(btn.getAttribute("data-sb-feat") || 0); render(); };
+    });
+    document.querySelectorAll("[data-ma-rt]").forEach(function (btn) {
+      btn.onclick = function () { state.maRuntime = btn.getAttribute("data-ma-rt") || "native"; render(); };
+    });
+    document.querySelectorAll("[data-case-tab]").forEach(function (btn) {
       btn.onclick = function () {
-        state.maFeatureIdx = Number(btn.getAttribute("data-ma-feat") || 0);
+        state.caseTab = Number(btn.getAttribute("data-case-tab") || 0);
+        state.caseDecision = "";
         render();
       };
     });
-    document.querySelectorAll("[data-skills-toggle]").forEach(function (btn) {
+    document.querySelectorAll("[data-case-decide]").forEach(function (btn) {
       btn.onclick = function () {
-        state.skillsDrawerOpen = !state.skillsDrawerOpen;
+        state.caseDecision = btn.getAttribute("data-case-decide") || "";
+        markStage("tried");
         render();
       };
+    });
+
+    // Skills 展开抽屉
+    document.querySelectorAll("[data-skills-toggle]").forEach(function (btn) {
+      btn.onclick = function () { state.skillsDrawerOpen = !state.skillsDrawerOpen; render(); };
     });
     document.querySelectorAll("[data-skills-mode]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.skillsMode = btn.getAttribute("data-skills-mode") || "agents";
-        render();
-      };
+      btn.onclick = function () { state.skillsMode = btn.getAttribute("data-skills-mode") || "agents"; render(); };
     });
+
+    // MaaS 筛选与卡片视图
     document.querySelectorAll("[data-maas-card-mode]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.maasCardMode = btn.getAttribute("data-maas-card-mode") || "price";
-        render();
-      };
+      btn.onclick = function () { state.maasCardMode = btn.getAttribute("data-maas-card-mode") || "price"; render(); };
     });
     document.querySelectorAll("[data-maas-filter]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.maasFilter = btn.getAttribute("data-maas-filter") || "all";
-        render();
-      };
+      btn.onclick = function () { state.maasFilter = btn.getAttribute("data-maas-filter") || "all"; render(); };
     });
     document.querySelectorAll("[data-maas-pick-cta]").forEach(function (btn) {
       btn.onclick = function () {
@@ -814,26 +776,13 @@
         openActionModal("maas");
       };
     });
-    document.querySelectorAll("[data-tp-benefit]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.tpBenefitIdx = Number(btn.getAttribute("data-tp-benefit") || 0);
-        render();
-      };
-    });
 
-    // 1. Agentic Cloud 首屏实跑台
+    // 1. Agentic Cloud
     document.querySelectorAll("[data-agentic-sc]").forEach(function (btn) {
       btn.onclick = function () {
         clearSimTimers();
         state.agenticScenario = btn.getAttribute("data-agentic-sc");
-        state.agenticStep = 4;
-        render();
-      };
-    });
-    document.querySelectorAll("[data-agentic-mode]").forEach(function (btn) {
-      btn.onclick = function () {
-        clearSimTimers();
-        state.agenticMode = btn.getAttribute("data-agentic-mode");
+        state.agenticStep = 1;
         render();
       };
     });
@@ -848,100 +797,23 @@
         state.agenticTimer = setInterval(function () {
           state.agenticStep += 1;
           render();
-          if (state.agenticStep >= 4) {
-            clearInterval(state.agenticTimer);
-            state.agenticTimer = null;
-          }
-        }, 380);
-      };
-    }
-    const copyAgenticCli = document.getElementById("copy-agentic-cli");
-    if (copyAgenticCli) {
-      copyAgenticCli.onclick = function () {
-        copyText(D.AGENTIC_SCENARIOS[state.agenticScenario].cli, copyAgenticCli);
+          if (state.agenticStep >= 4) { clearInterval(state.agenticTimer); state.agenticTimer = null; }
+        }, 420);
       };
     }
     const copyAgenticSkill = document.getElementById("copy-agentic-skill");
-    if (copyAgenticSkill) {
-      copyAgenticSkill.onclick = function () {
-        copyText(D.AGENTIC_SCENARIOS[state.agenticScenario].skillCmd, copyAgenticSkill);
-      };
-    }
+    if (copyAgenticSkill) copyAgenticSkill.onclick = function () { copyText("npx skills add qiniu/skills", copyAgenticSkill); };
     const heroAgenticCta = document.getElementById("hero-agentic-cta");
     if (heroAgenticCta) heroAgenticCta.onclick = function () { openActionModal("agentic"); };
     const sideAgenticCta = document.getElementById("side-agentic-cta");
     if (sideAgenticCta) sideAgenticCta.onclick = function () { openActionModal("agentic"); };
 
-    // 2. Agent 沙箱页
-    document.querySelectorAll("[data-sb-sc]").forEach(function (btn) {
-      btn.onclick = function () {
-        clearSimTimers();
-        state.sandboxScenario = btn.getAttribute("data-sb-sc");
-        state.sandboxStep = 4;
-        render();
-      };
-    });
-    document.querySelectorAll("[data-sb-mode]").forEach(function (btn) {
-      btn.onclick = function () {
-        clearSimTimers();
-        state.sandboxMode = btn.getAttribute("data-sb-mode");
-        render();
-      };
-    });
-    document.querySelectorAll("[data-sb-sdk]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.sandboxSdk = btn.getAttribute("data-sb-sdk");
-        render();
-      };
-    });
-    const runSandboxBtn = document.getElementById("run-sandbox-sim");
-    if (runSandboxBtn) {
-      runSandboxBtn.onclick = function () {
-        clearSimTimers();
-        state.sandboxStep = 1;
-        state.visitor.lastScenario = D.SANDBOX_SCENARIOS[state.sandboxScenario].tab;
-        markStage("tried");
-        render();
-        state.sandboxTimer = setInterval(function () {
-          state.sandboxStep += 1;
-          render();
-          if (state.sandboxStep >= 4) {
-            clearInterval(state.sandboxTimer);
-            state.sandboxTimer = null;
-          }
-        }, 380);
-      };
-    }
-    const copySandboxSdk = document.getElementById("copy-sandbox-sdk");
-    if (copySandboxSdk) {
-      copySandboxSdk.onclick = function () {
-        copyText(D.SANDBOX_SDKS[state.sandboxSdk].code, copySandboxSdk);
-      };
-    }
-    const copySandboxSkill = document.getElementById("copy-sandbox-skill");
-    if (copySandboxSkill) {
-      copySandboxSkill.onclick = function () {
-        copyText("npx skills add qiniu/skills --skill qiniu-sandbox", copySandboxSkill);
-      };
-    }
-    const heroSandboxCta = document.getElementById("hero-sandbox-cta");
-    if (heroSandboxCta) heroSandboxCta.onclick = function () { openActionModal("sandbox"); };
-    const sideSandboxCta = document.getElementById("side-sandbox-cta");
-    if (sideSandboxCta) sideSandboxCta.onclick = function () { openActionModal("sandbox"); };
-
-    // 3. Managed Agents 页
+    // 2. Managed Agents
     document.querySelectorAll("[data-agent-tpl]").forEach(function (btn) {
       btn.onclick = function () {
         clearSimTimers();
         state.agentTemplate = btn.getAttribute("data-agent-tpl");
-        state.agentStep = 4;
-        render();
-      };
-    });
-    document.querySelectorAll("[data-agent-mode]").forEach(function (btn) {
-      btn.onclick = function () {
-        clearSimTimers();
-        state.agentViewMode = btn.getAttribute("data-agent-mode");
+        state.agentStep = 1;
         render();
       };
     });
@@ -956,50 +828,61 @@
         state.agentTimer = setInterval(function () {
           state.agentStep += 1;
           render();
-          if (state.agentStep >= 4) {
-            clearInterval(state.agentTimer);
-            state.agentTimer = null;
-          }
-        }, 380);
+          if (state.agentStep >= 4) { clearInterval(state.agentTimer); state.agentTimer = null; }
+        }, 420);
       };
     }
     const copyAgentBtn = document.getElementById("copy-agent-cli");
-    if (copyAgentBtn) {
-      copyAgentBtn.onclick = function () {
-        copyText(D.AGENT_TEMPLATES[state.agentTemplate].cli, copyAgentBtn);
-      };
-    }
+    if (copyAgentBtn) copyAgentBtn.onclick = function () { copyText(D.AGENT_TEMPLATES[state.agentTemplate].cli, copyAgentBtn); };
     const copyMaSkill = document.getElementById("copy-ma-skill");
-    if (copyMaSkill) {
-      copyMaSkill.onclick = function () {
-        copyText("npx skills add qiniu/skills --skill managed-agents", copyMaSkill);
-      };
-    }
+    if (copyMaSkill) copyMaSkill.onclick = function () { copyText("npx skills add qiniu/skills --skill managed-agents", copyMaSkill); };
     const heroAgentCta = document.getElementById("hero-agent-cta");
     if (heroAgentCta) heroAgentCta.onclick = function () { openActionModal("agent"); };
     const sideAgentCta = document.getElementById("side-agent-cta");
     if (sideAgentCta) sideAgentCta.onclick = function () { openActionModal("agent"); };
 
-    // 4. 企业级 MaaS 页
-    document.querySelectorAll("[data-maas-model]").forEach(function (btn) {
+    // 3. Agent 沙箱
+    document.querySelectorAll("[data-sb-sc]").forEach(function (btn) {
       btn.onclick = function () {
         clearSimTimers();
-        state.maasModel = btn.getAttribute("data-maas-model");
+        state.sandboxScenario = btn.getAttribute("data-sb-sc");
+        state.sandboxStep = 1;
         render();
       };
     });
-    document.querySelectorAll("[data-maas-mode]").forEach(function (btn) {
-      btn.onclick = function () {
+    document.querySelectorAll("[data-sb-sdk]").forEach(function (btn) {
+      btn.onclick = function () { state.sandboxSdk = btn.getAttribute("data-sb-sdk"); render(); };
+    });
+    const runSandboxBtn = document.getElementById("run-sandbox-sim");
+    if (runSandboxBtn) {
+      runSandboxBtn.onclick = function () {
         clearSimTimers();
-        state.maasMode = btn.getAttribute("data-maas-mode");
+        state.sandboxStep = 1;
+        state.visitor.lastScenario = D.SANDBOX_SCENARIOS[state.sandboxScenario].tab;
+        markStage("tried");
         render();
+        state.sandboxTimer = setInterval(function () {
+          state.sandboxStep += 1;
+          render();
+          if (state.sandboxStep >= 4) { clearInterval(state.sandboxTimer); state.sandboxTimer = null; }
+        }, 420);
       };
+    }
+    const copySandboxSdk = document.getElementById("copy-sandbox-sdk");
+    if (copySandboxSdk) copySandboxSdk.onclick = function () { copyText(D.SANDBOX_SDKS[state.sandboxSdk].code, copySandboxSdk); };
+    const copySandboxSkill = document.getElementById("copy-sandbox-skill");
+    if (copySandboxSkill) copySandboxSkill.onclick = function () { copyText("npx skills add qiniu/skills --skill qiniu-sandbox", copySandboxSkill); };
+    const heroSandboxCta = document.getElementById("hero-sandbox-cta");
+    if (heroSandboxCta) heroSandboxCta.onclick = function () { openActionModal("sandbox"); };
+    const sideSandboxCta = document.getElementById("side-sandbox-cta");
+    if (sideSandboxCta) sideSandboxCta.onclick = function () { openActionModal("sandbox"); };
+
+    // 4. 企业级 MaaS
+    document.querySelectorAll("[data-maas-model]").forEach(function (btn) {
+      btn.onclick = function () { clearSimTimers(); state.maasModel = btn.getAttribute("data-maas-model"); render(); };
     });
     document.querySelectorAll("[data-maas-lang]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.maasLang = btn.getAttribute("data-maas-lang");
-        render();
-      };
+      btn.onclick = function () { state.maasLang = btn.getAttribute("data-maas-lang"); render(); };
     });
     const runMaasBtn = document.getElementById("run-maas-sim");
     if (runMaasBtn) {
@@ -1015,36 +898,23 @@
         state.maasTimer = setInterval(function () {
           idx += 18;
           box.textContent = full.slice(0, idx);
-          if (idx >= full.length) {
-            clearInterval(state.maasTimer);
-            state.maasTimer = null;
-          }
+          if (idx >= full.length) { clearInterval(state.maasTimer); state.maasTimer = null; }
         }, 42);
       };
     }
     const copyMaasBtn = document.getElementById("copy-maas-code");
-    if (copyMaasBtn) {
-      copyMaasBtn.onclick = function () {
-        copyText(getMaasCode(D.MAAS_MODELS[state.maasModel].id, state.maasLang), copyMaasBtn);
-      };
-    }
+    if (copyMaasBtn) copyMaasBtn.onclick = function () { copyText(getMaasCode(D.MAAS_MODELS[state.maasModel].id, state.maasLang), copyMaasBtn); };
     const heroMaasCta = document.getElementById("hero-maas-cta");
     if (heroMaasCta) heroMaasCta.onclick = function () { openActionModal("maas"); };
     const sideMaasCta = document.getElementById("side-maas-cta");
     if (sideMaasCta) sideMaasCta.onclick = function () { openActionModal("maas"); };
 
-    // 5. AI 编程与 Token Plan 页
+    // 5. Token Plan
     document.querySelectorAll("[data-coding-tool]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.codingTool = btn.getAttribute("data-coding-tool");
-        render();
-      };
+      btn.onclick = function () { state.codingTool = btn.getAttribute("data-coding-tool"); render(); };
     });
     document.querySelectorAll("[data-coding-task]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.codingTask = btn.getAttribute("data-coding-task");
-        render();
-      };
+      btn.onclick = function () { state.codingTask = btn.getAttribute("data-coding-task"); render(); };
     });
     const copyCodingBtn = document.getElementById("copy-coding-cfg");
     if (copyCodingBtn) {
@@ -1055,30 +925,18 @@
       };
     }
     document.querySelectorAll("[data-price-group]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.pricingGroup = btn.getAttribute("data-price-group");
-        render();
-      };
+      btn.onclick = function () { state.pricingGroup = btn.getAttribute("data-price-group"); render(); };
     });
     document.querySelectorAll("[data-price-cycle]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.pricingCycle = btn.getAttribute("data-price-cycle");
-        render();
-      };
+      btn.onclick = function () { state.pricingCycle = btn.getAttribute("data-price-cycle"); render(); };
     });
     document.querySelectorAll("[data-pick-plan]").forEach(function (btn) {
-      btn.onclick = function () {
-        openActionModal("coding", btn.getAttribute("data-pick-plan"));
-      };
+      btn.onclick = function () { openActionModal("coding", btn.getAttribute("data-pick-plan")); };
     });
     const heroCodingSummary = document.getElementById("hero-coding-summary");
-    if (heroCodingSummary) {
-      heroCodingSummary.onclick = function () {
-        openActionModal("coding", "个人入门（首月 ¥79 原型口径）");
-      };
-    }
+    if (heroCodingSummary) heroCodingSummary.onclick = function () { openActionModal("coding", "个人入门（首月 ¥79 原型口径）"); };
 
-    // 6. 方案与灰度看板 (?view=compare) 规则一键核验跳转
+    // 6. 灰度看板规则核验跳转
     document.querySelectorAll("[data-ms3-idx]").forEach(function (btn) {
       btn.onclick = function () {
         const row = D.MS3_DIRECTIVES[Number(btn.getAttribute("data-ms3-idx"))];
@@ -1090,14 +948,6 @@
           state.view = "page";
           render();
           window.scrollTo({ top: 0, behavior: "smooth" });
-        } else if (act.type === "highlight-promo") {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          const promo = document.querySelector("#siteHeader .is-promo");
-          if (promo) promo.focus();
-        } else if (act.type === "open-agent-sandbox") {
-          state.agentOpen = true;
-          sendAgentMessage("在沙箱跑 Python 清洗日志", false);
-          syncUrl();
         } else if (act.type === "open-ops-debug") {
           state.agentOpen = true;
           state.opsDebugOpen = true;
@@ -1110,48 +960,33 @@
     });
   }
 
-  /* ==========================================================================
-     主视图渲染调度：完全委托给 window.QN_VIEWS 6 大模块
-     ========================================================================== */
-  function buildViewCtx() {
-    const ui = getUI();
-    return {
-      D: D,
-      state: state,
-      ui: window.QN_UI || ui,
-      escapeHtml: ui.escapeHtml,
-      highlightCode: ui.highlightCode
-    };
-  }
-
   function render() {
     document.body.classList.toggle("is-embed", state.embed);
     const meta = D.PAGE_META[state.page] || D.PAGE_META["agentic-cloud"];
-    document.title = (state.view === "compare" ? "方案与灰度看板 · " : "") + meta.title;
+    document.title = (state.view === "compare" ? "灰度看板 · " : "") + meta.title;
 
     const main = document.getElementById("main-content");
     const V = getViews();
-    const ctx = buildViewCtx();
+    const ctx = { D: D, state: state, ui: window.QN_UI, escapeHtml: escapeHtml, highlightCode: highlightCode };
 
     if (main) {
       let html = "";
-      if (state.view === "compare" && typeof V.renderCompareView === "function") {
-        html = V.renderCompareView(ctx);
-      } else if (state.page === "sandbox" && typeof V.renderSandbox === "function") {
-        html = V.renderSandbox(ctx);
-      } else if (state.page === "managed-agents" && typeof V.renderManagedAgents === "function") {
-        html = V.renderManagedAgents(ctx);
-      } else if (state.page === "maas-api" && typeof V.renderMaasApi === "function") {
-        html = V.renderMaasApi(ctx);
-      } else if (state.page === "ai-coding" && typeof V.renderAiCoding === "function") {
-        html = V.renderAiCoding(ctx);
-      } else if (typeof V.renderAgenticCloud === "function") {
-        html = V.renderAgenticCloud(ctx);
-      }
+      if (state.view === "compare" && typeof V.renderCompareView === "function") html = V.renderCompareView(ctx);
+      else if (state.page === "sandbox" && typeof V.renderSandbox === "function") html = V.renderSandbox(ctx);
+      else if (state.page === "managed-agents" && typeof V.renderManagedAgents === "function") html = V.renderManagedAgents(ctx);
+      else if (state.page === "maas-api" && typeof V.renderMaasApi === "function") html = V.renderMaasApi(ctx);
+      else if (state.page === "ai-coding" && typeof V.renderAiCoding === "function") html = V.renderAiCoding(ctx);
+      else if (typeof V.renderAgenticCloud === "function") html = V.renderAgenticCloud(ctx);
       main.innerHTML = html;
     }
 
-    // 同步 44px 吸顶产品二级导航条 (#demo-dock) 激活态
+    // 同步顶部主导航与页尾原型切换条激活态
+    document.querySelectorAll("#siteHeader [data-jump-page]").forEach(function (link) {
+      link.classList.toggle("is-active", state.view === "page" && link.getAttribute("data-jump-page") === state.page);
+    });
+    const hdrCmp = document.getElementById("header-compare-btn");
+    if (hdrCmp) hdrCmp.setAttribute("aria-pressed", String(state.view === "compare"));
+
     document.querySelectorAll("#demo-dock [data-page]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", String(state.view === "page" && btn.getAttribute("data-page") === state.page));
     });
@@ -1165,11 +1000,8 @@
     syncUrl();
   }
 
-  /* ==========================================================================
-     全局导航、吸顶二级条、侧栏、#3609 KV 抽屉、划词与键盘快捷键绑定
-     ========================================================================== */
   function bindGlobalEvents() {
-    document.querySelectorAll("#siteHeader [data-jump-page]").forEach(function (link) {
+    document.querySelectorAll("#siteHeader [data-jump-page], .qn-footer [data-jump-page]").forEach(function (link) {
       link.addEventListener("click", function (e) {
         e.preventDefault();
         clearSimTimers();
@@ -1184,6 +1016,21 @@
       });
     });
 
+    function toggleCompare() {
+      clearSimTimers();
+      state.view = state.view === "compare" ? "page" : "compare";
+      const drawer = document.getElementById("mobile-drawer");
+      if (drawer) drawer.classList.remove("is-open");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const hdrCompare = document.getElementById("header-compare-btn");
+    if (hdrCompare) hdrCompare.addEventListener("click", toggleCompare);
+    const compareBtn = document.getElementById("toggle-compare-btn");
+    if (compareBtn) compareBtn.addEventListener("click", toggleCompare);
+    document.querySelectorAll("[data-mobile-compare]").forEach(function (b) { b.addEventListener("click", toggleCompare); });
+
     document.querySelectorAll("#demo-dock [data-page]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         clearSimTimers();
@@ -1194,23 +1041,8 @@
       });
     });
 
-    const compareBtn = document.getElementById("toggle-compare-btn");
-    if (compareBtn) {
-      compareBtn.addEventListener("click", function () {
-        clearSimTimers();
-        state.view = state.view === "compare" ? "page" : "compare";
-        render();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    }
-
     const cleanBtn = document.getElementById("toggle-clean-btn");
-    if (cleanBtn) {
-      cleanBtn.addEventListener("click", function () {
-        state.embed = !state.embed;
-        render();
-      });
-    }
+    if (cleanBtn) cleanBtn.addEventListener("click", function () { state.embed = !state.embed; render(); });
 
     const mobileMenuBtn = document.getElementById("mobile-menu-btn");
     if (mobileMenuBtn) {
@@ -1223,32 +1055,11 @@
       });
     }
 
-    // 右侧停靠式 AI 侧边栏开关
     const collapseBtn = document.getElementById("agent-collapse-btn");
-    if (collapseBtn) {
-      collapseBtn.addEventListener("click", function () {
-        state.agentOpen = false;
-        renderAgentSidebar();
-        syncUrl();
-      });
-    }
+    if (collapseBtn) collapseBtn.addEventListener("click", function () { state.agentOpen = false; renderAgentSidebar(); syncUrl(); });
     const reopenBtn = document.getElementById("agent-reopen-btn");
-    if (reopenBtn) {
-      reopenBtn.addEventListener("click", function () {
-        state.agentOpen = true;
-        renderAgentSidebar();
-        syncUrl();
-      });
-    }
-    const dockWecomBtn = document.getElementById("float-dock-wecom");
-    if (dockWecomBtn) {
-      dockWecomBtn.addEventListener("click", function () {
-        const kindMap = { "agentic-cloud": "agentic", "managed-agents": "agent", "sandbox": "sandbox", "maas-api": "maas", "ai-coding": "coding" };
-        openActionModal(kindMap[state.page] || "agentic");
-      });
-    }
+    if (reopenBtn) reopenBtn.addEventListener("click", function () { state.agentOpen = true; renderAgentSidebar(); syncUrl(); });
 
-    // 顶部双态额度条点击切换模式
     const quotaBar = document.getElementById("agent-quota-bar");
     if (quotaBar) {
       quotaBar.addEventListener("click", function () {
@@ -1260,18 +1071,15 @@
             ? "手动预览：Agent 沙箱实跑态（消耗您的体验额度 / API Key）"
             : "手动切换：七牛官方智能咨询（免费消耗官方额度）",
           text: state.agentMode === "user_sandbox"
-            ? "当前处于用户沙箱实跑态，执行代码、网页抓取或查账号余量前会明确展示 Key 归属确认。"
-            : "当前处于免费官方咨询态，选型、算账与页面划词解释均不消耗您的个人额度。"
+            ? "当前处于用户沙箱实跑态，执行前会明确展示 Key 归属确认。"
+            : "当前处于免费官方咨询态，选型、算账与划词解释不消耗个人额度。"
         });
         renderAgentSidebar();
       });
     }
 
-    // 侧栏素色极简快捷引导行
     document.querySelectorAll("[data-agent-quick]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        sendAgentMessage(btn.getAttribute("data-agent-quick"), false);
-      });
+      btn.addEventListener("click", function () { sendAgentMessage(btn.getAttribute("data-agent-quick"), false); });
     });
 
     const composerForm = document.getElementById("agent-composer-form");
@@ -1288,59 +1096,23 @@
     }
 
     const proactiveCloseBtn = document.getElementById("proactive-close-btn");
-    if (proactiveCloseBtn) {
-      proactiveCloseBtn.addEventListener("click", function () {
-        state.proactiveBubble = null;
-        renderAgentSidebar();
-      });
-    }
+    if (proactiveCloseBtn) proactiveCloseBtn.addEventListener("click", function () { state.proactiveBubble = null; renderAgentSidebar(); });
 
-    // 底部 34px #3609 免发版运营 KV 预览抽屉
     const opsToggle = document.getElementById("ops-debug-toggle");
-    if (opsToggle) {
-      opsToggle.addEventListener("click", function () {
-        state.opsDebugOpen = !state.opsDebugOpen;
-        renderOpsPreview();
-      });
-    }
+    if (opsToggle) opsToggle.addEventListener("click", function () { state.opsDebugOpen = !state.opsDebugOpen; renderOpsPreview(); });
+
     const kvStaySec = document.getElementById("kv-stay-sec");
-    if (kvStaySec) {
-      kvStaySec.addEventListener("input", function () {
-        const n = Math.max(5, Math.min(60, Number(this.value) || 15));
-        state.opsKv["lead.pricing_stay"].staySec = n;
-      });
-    }
+    if (kvStaySec) kvStaySec.addEventListener("input", function () { state.opsKv["lead.pricing_stay"].staySec = Math.max(5, Math.min(60, Number(this.value) || 15)); });
     const kvTier2Copy = document.getElementById("kv-tier2-copy");
-    if (kvTier2Copy) {
-      kvTier2Copy.addEventListener("input", function () {
-        const txt = this.value.trim();
-        if (txt) state.opsKv["lead.trial_tiers"].tier2Label = txt;
-      });
-    }
+    if (kvTier2Copy) kvTier2Copy.addEventListener("input", function () { const txt = this.value.trim(); if (txt) state.opsKv["lead.trial_tiers"].tier2Label = txt; });
     const copyPreviewBtn = document.getElementById("copy-preview-link-btn");
-    if (copyPreviewBtn) {
-      copyPreviewBtn.addEventListener("click", function () {
-        copyText(buildPreviewUrl(), this);
-      });
-    }
+    if (copyPreviewBtn) copyPreviewBtn.addEventListener("click", function () { copyText(buildPreviewUrl(), this); });
     const simPricing = document.getElementById("sim-hook-pricing");
-    if (simPricing) {
-      simPricing.addEventListener("click", function () {
-        triggerOpsHookSim("pricing_dwell");
-      });
-    }
+    if (simPricing) simPricing.addEventListener("click", function () { triggerOpsHookSim("pricing_dwell"); });
     const simEnterprise = document.getElementById("sim-hook-enterprise");
-    if (simEnterprise) {
-      simEnterprise.addEventListener("click", function () {
-        triggerOpsHookSim("post_try_enterprise");
-      });
-    }
+    if (simEnterprise) simEnterprise.addEventListener("click", function () { triggerOpsHookSim("post_try_enterprise"); });
     const simWecom = document.getElementById("sim-hook-wecom");
-    if (simWecom) {
-      simWecom.addEventListener("click", function () {
-        triggerOpsHookSim("post_cost_wecom");
-      });
-    }
+    if (simWecom) simWecom.addEventListener("click", function () { triggerOpsHookSim("post_cost_wecom"); });
     const opsResetBtn = document.getElementById("ops-reset-btn");
     if (opsResetBtn) {
       opsResetBtn.addEventListener("click", function () {
@@ -1359,7 +1131,6 @@
       });
     }
 
-    // 页面划词 4-80 字监听（同步+防抖兼顾真实拖拽与程序触发）
     document.addEventListener("mouseup", function (e) {
       const bar = document.getElementById("selection-ask-bar");
       if (bar && bar.contains(e.target)) return;
@@ -1367,9 +1138,7 @@
       setTimeout(handleSelectionCheck, 15);
     });
     document.addEventListener("keyup", function (e) {
-      if (e.key === "Shift" || e.key.indexOf("Arrow") === 0) {
-        setTimeout(handleSelectionCheck, 15);
-      }
+      if (e.key === "Shift" || e.key.indexOf("Arrow") === 0) setTimeout(handleSelectionCheck, 15);
     });
     const selAskBtn = document.getElementById("selection-ask-btn");
     if (selAskBtn) {
@@ -1381,38 +1150,18 @@
       });
     }
 
-    // 弹窗关闭与 Esc 快捷键（关闭弹窗 / #3609 抽屉 / 移动导航抽屉 / 划词条）
     const modalCloseBtn = document.getElementById("modal-close-btn");
     if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeActionModal);
     const modalBackdrop = document.getElementById("action-modal-backdrop");
-    if (modalBackdrop) {
-      modalBackdrop.addEventListener("click", function (e) {
-        if (e.target.id === "action-modal-backdrop") closeActionModal();
-      });
-    }
+    if (modalBackdrop) modalBackdrop.addEventListener("click", function (e) { if (e.target.id === "action-modal-backdrop") closeActionModal(); });
+
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
-        const modalWasOpen = Boolean(modalBackdrop && !modalBackdrop.hidden);
-        const opsWasOpen = state.opsDebugOpen;
-        const drawer = document.getElementById("mobile-drawer");
-        const drawerWasOpen = Boolean(drawer && drawer.classList.contains("is-open"));
-        const selBar = document.getElementById("selection-ask-bar");
-        const selWasOpen = Boolean(selBar && !selBar.hidden);
-
         closeActionModal();
         hideSelectionBar();
-        if (opsWasOpen) {
-          state.opsDebugOpen = false;
-          renderOpsPreview();
-        }
-        if (drawerWasOpen && drawer) {
-          drawer.classList.remove("is-open");
-          if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", "false");
-        }
-        if (!modalWasOpen && !opsWasOpen && !drawerWasOpen && !selWasOpen && state.embed) {
-          state.embed = false;
-          render();
-        }
+        if (state.opsDebugOpen) { state.opsDebugOpen = false; renderOpsPreview(); }
+        const drawer = document.getElementById("mobile-drawer");
+        if (drawer) drawer.classList.remove("is-open");
       }
     });
 
