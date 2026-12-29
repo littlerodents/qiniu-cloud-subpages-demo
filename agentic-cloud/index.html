@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231570ef'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='18' font-weight='700'%3EQ%3C/text%3E%3C/svg%3E" />
+  <title>Agentic Cloud - 七牛云</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">跳至页面正文</a>
+
+  <!-- 60px 企业级云官网顶栏（优惠活动 #c2410c + 立即注册 #1570ef 6px 工程圆角） -->
+  <header id="siteHeader">
+    <div class="qn-header-bar">
+      <a class="qn-brand-link" href="#page-agentic-cloud" data-jump-page="agentic-cloud" aria-label="七牛云 Agentic Cloud">
+        <svg class="qn-logo-img" xmlns="http://www.w3.org/2000/svg" width="106" height="28" viewBox="0 0 84 22" fill="none" role="img" aria-label="七牛云">
+          <path d="M31.022 1.061a1.23 1.23 0 00-1.163.219 18.159 18.159 0 01-19.322 5.585c-.45-1.63-.768-2.792-.768-2.792a1.453 1.453 0 00-1.637-.941l.364 2.95a18.183 18.183 0 01-6.333-4.797A1.23 1.23 0 001 1.065a16.076 16.076 0 007.958 8.78l.998 8.069S10.402 21 13.296 21h6.195c2.894 0 3.342-3.086 3.342-3.086l.698-5.782c-1.881-.155-3.064 1.156-3.443 2.46-.63 2.178-.63 2.318-.755 2.705a1.355 1.355 0 01-1.087.87h-3.718a1.355 1.355 0 01-1.087-.87c-.165-.492-.984-3.431-1.805-6.394 8.027 2.264 16.45-2 19.378-9.81l.008-.032z" fill="#1570ef"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M36.333 3.09h-1.658v1.616h-1.639v1.672h1.64v6.752c.047.558.493 1 1.052 1.04h6.514a1.141 1.141 0 001.09-1.073v-2.64h-1.656v2.013h-5.343V6.374h7.392V4.702h-7.398l.006-1.612z" fill="#1570ef"/>
+          <path d="M62.584 6.333h-3.688l.006 4.94H63v1.66h-4.098v1.639h-1.66v-1.64h-4.946v-1.659h4.946v-4.94h-2.83l-.204 1.119a1.354 1.354 0 01-1.23 1.11h-.705l.886-5.067h1.735l-.205 1.217h2.547V3.073h1.66v1.64h3.688v1.62zM72.138 3.475h9.451v1.619h-9.451V3.475zM82.04 7.159v1.658l-6.64-.003-1.472 3.689h6.147l-.744-2.05h1.83l.748 2.062c.06.195.093.398.1.602 0 .512-.5 1.006-1.055 1.045h-8.841v-1.657h.025l1.47-3.688h-1.9V7.159H82.04z" fill="#1570ef"/>
+        </svg>
+      </a>
+
+      <nav class="qn-primary-nav" aria-label="主导航">
+        <a class="qn-nav-link is-promo" href="https://marketing.qiniu.com/activity/2026-yearend?entry=index-nav" target="_blank" rel="noopener">优惠活动</a>
+        <a class="qn-nav-link" href="#page-agentic-cloud" data-jump-page="agentic-cloud">Agentic Cloud</a>
+        <a class="qn-nav-link" href="#page-managed-agents" data-jump-page="managed-agents">Managed Agents</a>
+        <a class="qn-nav-link" href="#page-sandbox" data-jump-page="sandbox">Agent 沙箱</a>
+        <a class="qn-nav-link" href="#page-maas" data-jump-page="maas-api">大模型 API</a>
+        <a class="qn-nav-link" href="#page-coding" data-jump-page="ai-coding">Token Plan</a>
+        <a class="qn-nav-link" href="https://developer.qiniu.com/" target="_blank" rel="noopener">开发者文档</a>
+      </nav>
+
+      <div class="qn-header-right">
+        <a class="qn-header-link is-hide-mobile" href="https://portal.qiniu.com/" target="_blank" rel="noopener">控制台</a>
+        <a class="qn-header-link is-hide-mobile" href="https://sso.qiniu.com/" target="_blank" rel="noopener">登录</a>
+        <a class="qn-header-signup" href="https://portal.qiniu.com/signup?ref=www.qiniu.com" target="_blank" rel="noopener">立即注册</a>
+        <button id="mobile-menu-btn" type="button" class="qn-mobile-menu-btn" aria-label="展开导航菜单" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="qn-mobile-drawer">
+      <div class="qn-mobile-drawer-links">
+        <a class="is-promo" href="https://marketing.qiniu.com/activity/2026-yearend?entry=index-nav" target="_blank" rel="noopener">优惠活动</a>
+        <a href="#page-agentic-cloud" data-jump-page="agentic-cloud">Agentic Cloud</a>
+        <a href="#page-managed-agents" data-jump-page="managed-agents">Managed Agents</a>
+        <a href="#page-sandbox" data-jump-page="sandbox">Agent 沙箱</a>
+        <a href="#page-maas" data-jump-page="maas-api">企业级 MaaS</a>
+        <a href="#page-coding" data-jump-page="ai-coding">Token Plan</a>
+        <a href="https://developer.qiniu.com/products" target="_blank" rel="noopener">开发者文档</a>
+        <a href="https://portal.qiniu.com/" target="_blank" rel="noopener">进入控制台</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 42px 产品子页导航条（body.is-embed 自动隐藏） -->
+  <nav id="demo-dock" class="product-subnav" aria-label="产品子页导航">
+    <div class="subnav-inner">
+      <div class="dock-group subnav-tabs" role="tablist" aria-label="五大核心产品页">
+        <button type="button" class="dock-btn subnav-tab" data-page="agentic-cloud" aria-pressed="true">Agentic Cloud</button>
+        <button type="button" class="dock-btn subnav-tab" data-page="managed-agents" aria-pressed="false">Managed Agents</button>
+        <button type="button" class="dock-btn subnav-tab" data-page="sandbox" aria-pressed="false">Agent 沙箱</button>
+        <button type="button" class="dock-btn subnav-tab" data-page="maas-api" aria-pressed="false">企业级 MaaS</button>
+        <button type="button" class="dock-btn subnav-tab" data-page="ai-coding" aria-pressed="false">Token Plan</button>
+      </div>
+      <div class="dock-group subnav-tools">
+        <button type="button" id="toggle-compare-btn" class="dock-btn subnav-tool" aria-pressed="false">灰度看板</button>
+        <button type="button" id="toggle-clean-btn" class="dock-btn subnav-tool" aria-pressed="false">纯净演示</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主视口外壳 -->
+  <div id="app-shell">
+    <div id="main-column">
+      <main id="main-content" class="page-shell"></main>
+
+      <footer class="qn-footer">
+        <div class="wrap">
+          <div class="qn-footer-grid">
+            <div class="qn-footer-brand">
+              <div class="qn-footer-brand-row">
+                <svg xmlns="http://www.w3.org/2000/svg" width="96" height="25" viewBox="0 0 84 22" fill="none" role="img" aria-label="七牛云">
+                  <path d="M31.022 1.061a1.23 1.23 0 00-1.163.219 18.159 18.159 0 01-19.322 5.585c-.45-1.63-.768-2.792-.768-2.792a1.453 1.453 0 00-1.637-.941l.364 2.95a18.183 18.183 0 01-6.333-4.797A1.23 1.23 0 001 1.065a16.076 16.076 0 007.958 8.78l.998 8.069S10.402 21 13.296 21h6.195c2.894 0 3.342-3.086 3.342-3.086l.698-5.782c-1.881-.155-3.064 1.156-3.443 2.46-.63 2.178-.63 2.318-.755 2.705a1.355 1.355 0 01-1.087.87h-3.718a1.355 1.355 0 01-1.087-.87c-.165-.492-.984-3.431-1.805-6.394 8.027 2.264 16.45-2 19.378-9.81l.008-.032z" fill="#1570ef"/>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M36.333 3.09h-1.658v1.616h-1.639v1.672h1.64v6.752c.047.558.493 1 1.052 1.04h6.514a1.141 1.141 0 001.09-1.073v-2.64h-1.656v2.013h-5.343V6.374h7.392V4.702h-7.398l.006-1.612z" fill="#1570ef"/>
+                  <path d="M62.584 6.333h-3.688l.006 4.94H63v1.66h-4.098v1.639h-1.66v-1.64h-4.946v-1.659h4.946v-4.94h-2.83l-.204 1.119a1.354 1.354 0 01-1.23 1.11h-.705l.886-5.067h1.735l-.205 1.217h2.547V3.073h1.66v1.64h3.688v1.62zM72.138 3.475h9.451v1.619h-9.451V3.475zM82.04 7.159v1.658l-6.64-.003-1.472 3.689h6.147l-.744-2.05h1.83l.748 2.062c.06.195.093.398.1.602 0 .512-.5 1.006-1.055 1.045h-8.841v-1.657h.025l1.47-3.688h-1.9V7.159H82.04z" fill="#1570ef"/>
+                </svg>
+                <span class="qn-stock-tag">02567.HK</span>
+              </div>
+              <p class="qn-footer-desc">面向智能体时代的云端运行时基础设施，提供大模型 API、毫秒级 Agent 沙箱、长任务托管与万亿级对象存储。</p>
+            </div>
+            <div class="qn-footer-col">
+              <h4>核心产品</h4>
+              <a href="#page-agentic-cloud" data-jump-page="agentic-cloud">Agentic Cloud</a>
+              <a href="#page-managed-agents" data-jump-page="managed-agents">Managed Agents</a>
+              <a href="#page-sandbox" data-jump-page="sandbox">Agent 沙箱</a>
+              <a href="#page-maas" data-jump-page="maas-api">企业级 MaaS</a>
+              <a href="#page-coding" data-jump-page="ai-coding">AI 编程 Token Plan</a>
+            </div>
+            <div class="qn-footer-col">
+              <h4>开发者资源</h4>
+              <a href="https://developer.qiniu.com/" target="_blank" rel="noopener">开发者文档</a>
+              <a href="https://portal.qiniu.com/agentapi" target="_blank" rel="noopener">Managed Agents 控制台</a>
+              <a href="https://portal.qiniu.com/las" target="_blank" rel="noopener">Agent 沙箱控制台</a>
+              <a href="https://www.qiniu.com/llms.txt" target="_blank" rel="noopener">llms.txt 索引</a>
+            </div>
+            <div class="qn-footer-col">
+              <h4>联系与合规</h4>
+              <a href="https://contact.qiniu.com/" target="_blank" rel="noopener">售前咨询 400-101-8589</a>
+              <a href="https://www.qiniu.com/agreements/user-agreement" target="_blank" rel="noopener">用户协议与 SLA</a>
+              <a href="https://www.qiniu.com/agreements/privacy-right" target="_blank" rel="noopener">隐私政策</a>
+              <span class="qn-footer-note">举报热线 021-61016450</span>
+            </div>
+          </div>
+          <div class="qn-footer-bottom">
+            <span>© 上海七牛信息技术有限公司 版权所有</span>
+            <span>沪公网安备 31011502000961 号 · 浙ICP备2025161674号</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- 右侧停靠式统一智能助手侧栏 -->
+    <aside id="agent-sidebar" aria-label="七牛官网统一智能助手侧边栏">
+      <div class="agent-head">
+        <div class="agent-head-top">
+          <div class="agent-brand">
+            <span class="agent-brand-mark" aria-hidden="true">
+              <svg width="14" height="11" viewBox="0 0 32 22" fill="none"><path d="M31.022 1.061a1.23 1.23 0 00-1.163.219 18.159 18.159 0 01-19.322 5.585c-.45-1.63-.768-2.792-.768-2.792a1.453 1.453 0 00-1.637-.941l.364 2.95a18.183 18.183 0 01-6.333-4.797A1.23 1.23 0 001 1.065a16.076 16.076 0 007.958 8.78l.998 8.069S10.402 21 13.296 21h6.195c2.894 0 3.342-3.086 3.342-3.086l.698-5.782c-1.881-.155-3.064 1.156-3.443 2.46-.63 2.178-.63 2.318-.755 2.705a1.355 1.355 0 01-1.087.87h-3.718a1.355 1.355 0 01-1.087-.87c-.165-.492-.984-3.431-1.805-6.394 8.027 2.264 16.45-2 19.378-9.81l.008-.032z" fill="#ffffff"/></svg>
+            </span>
+            <span class="agent-brand-name">七牛智能助手</span>
+          </div>
+          <button type="button" id="agent-collapse-btn" class="agent-collapse-btn" aria-label="收起侧边栏">收起</button>
+        </div>
+        <button type="button" id="agent-quota-bar" class="agent-quota-bar" title="切换官方免费咨询与您的沙箱实跑额度">
+          <span class="agent-quota-dot" aria-hidden="true"></span>
+          <span id="agent-quota-label" class="agent-quota-bar-label">七牛官方智能咨询 · 免费消耗官方额度</span>
+          <span class="agent-quota-mode-action">切换</span>
+        </button>
+      </div>
+
+      <div id="agent-proactive-bubble" class="agent-proactive-bubble" hidden role="status">
+        <div class="agent-proactive-head">
+          <span id="proactive-title"></span>
+          <button type="button" id="proactive-close-btn" class="agent-proactive-close" aria-label="关闭提醒">×</button>
+        </div>
+        <div id="proactive-text"></div>
+      </div>
+
+      <div id="agent-feed" class="agent-feed" aria-live="polite"></div>
+
+      <div class="agent-prompts" aria-label="快捷提问">
+        <div class="agent-prompt-list">
+          <button type="button" class="agent-prompt-btn" data-agent-quick="Managed Agents、Agent 沙箱和企业级 MaaS 怎么选型？">
+            <span class="agent-prompt-text">产品选型对比</span>
+            <span class="agent-prompt-tag">免费</span>
+          </button>
+          <button type="button" class="agent-prompt-btn" data-agent-quick="估算一下我们团队每月的 Token Plan 与运行月费">
+            <span class="agent-prompt-text">估算团队月费</span>
+            <span class="agent-prompt-tag">免费</span>
+          </button>
+          <button type="button" class="agent-prompt-btn is-task" data-agent-quick="在沙箱跑 Python 清洗日志">
+            <span class="agent-prompt-text">在沙箱跑 Python 清洗日志</span>
+            <span class="agent-prompt-tag is-user-key">用户 Key</span>
+          </button>
+          <button type="button" class="agent-prompt-btn is-task" data-agent-quick="用 X-Fetch 抓竞品文档">
+            <span class="agent-prompt-text">用 X-Fetch 抓取公开文档</span>
+            <span class="agent-prompt-tag is-user-key">用户 Key</span>
+          </button>
+          <button type="button" class="agent-prompt-btn is-task" data-agent-quick="查我账号资源包余量">
+            <span class="agent-prompt-text">查询账号资源包余量</span>
+            <span class="agent-prompt-tag is-user-key">用户 Key</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="agent-composer">
+        <form id="agent-composer-form" class="agent-composer-form">
+          <input id="agent-input" class="agent-input" type="text" placeholder="提问或划词解释…" aria-label="输入问题" />
+          <button type="submit" class="agent-send-btn" aria-label="发送">↑</button>
+        </form>
+      </div>
+
+      <div class="ops-debug-wrap">
+        <button type="button" id="ops-debug-toggle" class="ops-debug-toggle" aria-expanded="false">
+          <span>运营配置预览 #3609</span>
+          <span id="ops-stage-summary" class="ops-bits-mono">0/5</span>
+        </button>
+        <div id="ops-debug-panel" class="ops-debug-panel" hidden>
+          <div id="ops-stages-grid" class="ops-bits-grid" aria-label="首访转化阶段"></div>
+          <div class="kv-live-box">
+            <div class="kv-live-head">
+              <strong>#3609 免发版配置键</strong>
+              <button type="button" id="copy-preview-link-btn" class="ops-reset-btn">复制预览链</button>
+            </div>
+            <div class="kv-edit-row">
+              <label for="kv-stay-sec"><code>lead.pricing_stay</code> 停留秒数</label>
+              <input id="kv-stay-sec" type="number" min="5" max="60" value="15" class="kv-mini-input" />
+            </div>
+            <div class="kv-edit-row">
+              <label for="kv-tier2-copy"><code>lead.trial_tiers</code> 二级企业包</label>
+              <input id="kv-tier2-copy" type="text" value="公测 10h 全额免费时长 + 1,200 万企业体验包" class="kv-text-input" />
+            </div>
+            <div id="kv-readonly-summary" class="kv-readonly-summary"></div>
+          </div>
+          <div class="ops-sim-list">
+            <button type="button" id="sim-hook-pricing" class="ops-sim-btn">1. 触发价格停留提示（单会话 ≤1 次）</button>
+            <button type="button" id="sim-hook-enterprise" class="ops-sim-btn">2. 试跑完成 → 推企业升档卡</button>
+            <button type="button" id="sim-hook-wecom" class="ops-sim-btn">3. 算账/建 Key 完成 → 平铺企微码</button>
+          </div>
+          <div class="ops-debug-foot">
+            <span id="ops-proactive-cap">主动提示已用 0 / 1 次</span>
+            <button type="button" id="ops-reset-btn" class="ops-reset-btn">重置会话</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 悬浮白底描边智能助手胶囊 -->
+  <button type="button" id="agent-reopen-btn" class="qc-float-ask" aria-label="打开七牛智能助手">
+    <span class="qc-float-dot" aria-hidden="true">
+      <svg width="13" height="10" viewBox="0 0 32 22" fill="none"><path d="M31.022 1.061a1.23 1.23 0 00-1.163.219 18.159 18.159 0 01-19.322 5.585c-.45-1.63-.768-2.792-.768-2.792a1.453 1.453 0 00-1.637-.941l.364 2.95a18.183 18.183 0 01-6.333-4.797A1.23 1.23 0 001 1.065a16.076 16.076 0 007.958 8.78l.998 8.069S10.402 21 13.296 21h6.195c2.894 0 3.342-3.086 3.342-3.086l.698-5.782c-1.881-.155-3.064 1.156-3.443 2.46-.63 2.178-.63 2.318-.755 2.705a1.355 1.355 0 01-1.087.87h-3.718a1.355 1.355 0 01-1.087-.87c-.165-.492-.984-3.431-1.805-6.394 8.027 2.264 16.45-2 19.378-9.81l.008-.032z" fill="#ffffff"/></svg>
+    </span>
+    <span>智能助手</span>
+  </button>
+
+  <!-- 划词 4-80 字浮条 -->
+  <div id="selection-ask-bar" hidden role="dialog" aria-label="划词提问">
+    <span id="selection-snippet" class="selection-snippet"></span>
+    <button type="button" id="selection-ask-btn" class="selection-ask-btn">问助手</button>
+  </div>
+
+  <!-- 控制台风格两级权益与企业核验弹窗 -->
+  <div id="action-modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h2 id="modal-title">开始免费体验</h2>
+        <button type="button" id="modal-close-btn" class="modal-close" aria-label="关闭窗口">×</button>
+      </div>
+      <p id="modal-desc" class="modal-desc"></p>
+      <div id="modal-body"></div>
+      <div id="modal-result" class="modal-result" hidden></div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./views-core.js"></script>
+  <script src="./views-growth.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
